@@ -392,6 +392,32 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
 #pal-close:hover{color:var(--tx-0);background:var(--bg-3)}
 
 /* 3D 아이템 위치 패널 */
+#lux-hud{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:55;display:none;
+  background:rgba(10,13,17,.9);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;
+  color:var(--tx-0);font-size:11px;width:max-content;max-width:min(600px,calc(100% - 520px));min-width:280px;
+  backdrop-filter:blur(6px)}
+#lux-read{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:flex-end}
+#lux-read small{display:block;color:var(--tx-2);font-size:10px;white-space:nowrap}
+#lux-read b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lux-read .lx-big b{font-size:22px;color:#ffd27a}
+#lux-read .lx-warn{color:#ff6a5e}
+.lx-empty{color:var(--tx-2)}
+#lx-lights{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+#lx-lights span{background:rgba(255,255,255,.06);border-radius:5px;padding:2px 7px;color:var(--tx-1);white-space:nowrap}
+#lx-lights b{color:var(--tx-0);font-variant-numeric:tabular-nums}
+#lx-lights .lx-amb{color:var(--tx-3)}
+.lx-ctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(255,255,255,.08)}
+.lx-ctl label{display:flex;align-items:center;gap:5px;color:var(--tx-2);white-space:nowrap}
+.lx-ctl select{padding:3px 5px;font-size:11px}
+.lx-ctl input[type=range]{width:80px;accent-color:var(--acc)}
+.lx-ctl button{font-size:10.5px;padding:4px 9px}
+.ip-lt{margin-top:8px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08)}
+.ip-lt-head{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:650;color:var(--tx-0);margin-bottom:2px}
+.ip-lt-head span{font-weight:500;color:var(--tx-3);font-size:10px;text-align:right}
+.ip-lt .cp-row label{width:34px}
+.ip-lt .cp-row span{width:42px}
+@media (max-width:900px){#lux-hud{left:8px;right:8px;transform:none;max-width:none;min-width:0;width:auto;top:auto;bottom:64px}}
 #item-panel{position:absolute;left:14px;top:14px;width:216px;display:none;z-index:60;
   background:rgba(20,25,32,.93);border:1px solid var(--line-2);border-radius:var(--r-l);
   padding:12px 13px;box-shadow:var(--sh-3);backdrop-filter:blur(10px)}
@@ -1224,6 +1250,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                 <select id="lens-sel" onchange="pickLens(this.value)"></select>
                 <div class="divider"></div>
                 <button id="sh-btn" onclick="toggleShadows()">🌑 그림자 ON</button>
+                <button id="ls-btn" onclick="toggleLightSim()" title="조명 장비의 실제 광량·빔각으로 피사체 조도를 계산합니다">💡 조명 시뮬 OFF</button>
                 <button onclick="setView('iso')">아이소</button>
                 <button onclick="setView('top')">탑</button>
                 <button onclick="setView('front')">정면</button>
@@ -1296,6 +1323,17 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                 </div>
             </div>
             <div id="three-empty" class="empty-ov"></div>
+            <div id="lux-hud">
+                <div id="lux-read"></div>
+                <div id="lx-lights"></div>
+                <div class="lx-ctl">
+                    <label>ISO <select id="lx-iso" onchange="setSimExpo('iso',this.value)"></select></label>
+                    <label>셔터 <select id="lx-sh" onchange="setSimExpo('sh',this.value)"></select></label>
+                    <label>환경광 <input type="range" id="lx-amb" min="0" max="300" step="5"
+                        oninput="setSimExpo('amb',this.value)"> <span id="lx-amb-v">20 lx</span></label>
+                    <button id="lx-beam" class="primary" onclick="toggleSimBeams()">빔 표시</button>
+                </div>
+            </div>
             <div id="nav-hint"></div>
             <div id="three-hud">
                 <div id="three-sel">항목을 클릭해 선택 · 드래그=회전 · 휠=줌 · 우클릭드래그=이동</div>
@@ -1326,6 +1364,30 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                     <div class="ip-pose" id="ip-pose" style="display:none">
                         <button data-pose="stand" onclick="setSubject('pose','stand')">🧍 서기</button>
                         <button data-pose="sit" onclick="setSubject('pose','sit')">🪑 앉기</button>
+                    </div>
+                    <div class="ip-lt" id="ip-lt" style="display:none">
+                        <div class="ip-lt-head">💡 광량 <span id="lt-mod"></span></div>
+                        <div class="cp-row"><label id="lt-dim-l">디머</label>
+                            <input type="range" id="lt-dim" min="1" max="100" step="1"
+                                   oninput="setLight('dim',this.value,1)" onchange="setLight('dim',this.value)">
+                            <span id="lt-dim-v">100%</span></div>
+                        <div class="cp-row"><label>색온도</label>
+                            <input type="range" id="lt-cct" min="2700" max="6500" step="100"
+                                   oninput="setLight('cct',this.value,1)" onchange="setLight('cct',this.value)">
+                            <span id="lt-cct-v">5600K</span></div>
+                        <div class="cp-row"><label>빔각</label>
+                            <input type="range" id="lt-beam" min="30" max="80" step="1"
+                                   oninput="setLight('beam',this.value,1)" onchange="setLight('beam',this.value)">
+                            <span id="lt-beam-v">55°</span></div>
+                        <div class="cp-row"><label>틸트</label>
+                            <input type="range" id="lt-tilt" min="-90" max="60" step="1"
+                                   oninput="setLight('tilt',this.value,1)" onchange="setLight('tilt',this.value)">
+                            <span id="lt-tilt-v">0°</span></div>
+                        <div class="cp-btns vo-edit">
+                            <button onclick="aimLightAtSubject()">🎯 피사체 조준</button>
+                            <button id="lt-on" onclick="setLight('on')">● 켜짐</button>
+                        </div>
+                        <div class="cp-info" id="lt-info"></div>
                     </div>
                     <div class="ip-hint" id="ip-hrange"></div>
                     <div class="cp-info" id="ip-info"></div>
@@ -6356,7 +6418,8 @@ function init3D() {
     const pvCam = new THREE.PerspectiveCamera(40, 1.7778, 0.05, 200);
 
     // 3점 조명 세팅 (장면 자체를 보기 좋게)
-    scene.add(new THREE.HemisphereLight(0xa8c4e8, 0x20242b, 0.85));
+    const hemi = new THREE.HemisphereLight(0xa8c4e8, 0x20242b, 0.85);
+    scene.add(hemi);
     const key = new THREE.DirectionalLight(0xfff4e6, 1.05);
     key.position.set(7, 12, 5);
     key.castShadow = true;
@@ -6380,9 +6443,12 @@ function init3D() {
         picks: [],                     // 레이캐스트 대상
         orbit: { tx: 4, ty: 1.2, tz: 3, dist: 11, theta: -0.9, phi: 1.05 },
         ray: new THREE.Raycaster(),
-        frustum: null, lights: []
+        frustum: null, lights: [],
+        hemi, base: [key, fill, rim], sky: scene.background, fog: scene.fog   // 조명 시뮬 ON/OFF 전환용
     };
     scene.add(R3.world);
+    lightSimOn = !!state.lightSim;
+    applySimMode();
     attachOrbit(canvas);
     (function loop() { requestAnimationFrame(loop); draw3D(); })();
     return true;
@@ -7519,6 +7585,10 @@ function buildItemMesh(eq, it) {
             head.rotation.y = (it.pan || 0) * Math.PI / 180;
             head.rotation.x = -(it.tilt || 0) * Math.PI / 180;
         } else head.rotation.y = yaw;
+        if (eq.cat === 'LIT' && it.lt && it.lt.tilt) {   // 조명 틸트 (피사체 조준)
+            head.rotation.order = 'YXZ';
+            head.rotation.x = -it.lt.tilt * Math.PI / 180;
+        }
 
         if (eq.cat === 'LIT') {
             // 제품별 전용 헤드(요크 포함) 우선 — NANLITE 60B, Godox AD300Pro
@@ -7646,6 +7716,7 @@ function buildItemMesh(eq, it) {
                         0, yy, modZ + 0.21).rotation.x = Math.PI / 2;
                 }
             });
+            attachSimLight(head, eq, it, modY, modZ);   // 조명 시뮬 ON 일 때만 실제 스포트라이트
         } else if (eq.cat === 'MOD') {
             if (isTriflector(eq)) {
                 const tf = triflectorMesh(sp);
@@ -7833,13 +7904,401 @@ function itemTopY(eq, it) {
 }
 
 // ───────── 씬 구성 ─────────
+// ───────── 조명 시뮬레이션: 장비 광량·빔각으로 피사체에 떨어지는 빛 계산 ─────────
+// 광도(cd) = 1m 조도(lux) × 모디파이어 효율 × (기준 빔각 입체각 ÷ 현재 빔각 입체각) × 출력
+// 조도(lux) = 광도 × 빔 가장자리 감쇠 × cos(입사각) ÷ 거리²
+//   → Three.js physicallyCorrectLights 의 SpotLight 공식과 같아서 화면 밝기와 숫자가 맞습니다.
+// 플래시는 GN(ISO100·m) → 1m 노출량 2.5·GN² lux·s 를 현재 셔터로 나눠 '등가 lux' 로 씁니다.
+// ⚠ src:'est' 는 추정치입니다. 제조사 측광표(1m 조도)를 확인해 고치고 src:'spec' 으로 바꾸세요.
+const PHOTO = {
+    'LIT-001': { lux1m: 13000, ref: 55, cct: [5600, 5600], src: 'est' },             // Forza 500 (표준 리플렉터)
+    'LIT-002': { lux1m: 11000, ref: 55, cct: [2700, 6500], src: 'est' },             // Forza 500B II
+    'LIT-003': { lux1m: 3000, ref: 110, cct: [2700, 6500], src: 'est', soft: 4 },    // PavoSlim 240B (면광원)
+    'LIT-004': { lux1m: 2200, ref: 110, cct: [2700, 7500], src: 'est', soft: 3 },    // MixPanel 150
+    'LIT-005': { lux1m: 3800, ref: 55, cct: [2700, 6500], src: 'est' },              // Forza 60B
+    'LIT-006': { lux1m: 4600, ref: 55, cct: [2700, 6500], src: 'est' },              // Forza 60B II
+    'LIT-007': { lux1m: 150, ref: 120, cct: [2700, 7500], src: 'est', soft: 2 },     // PavoTube II 6C
+    'LIT-008': { lux1m: 150, ref: 120, cct: [2700, 7500], src: 'est', soft: 2 },
+    'LIT-009': { flash: true, gn: 60, ref: 55, cct: [5600, 5600], src: 'est' },      // Godox AD300Pro (GN60, 표준 리플렉터)
+    'LIT-010': { flash: true, gn: 28, ref: 70, cct: [5600, 5600], src: 'est' }       // Godox V1 (28mm 줌 기준)
+};
+const PHOTO_DEFAULT = { lux1m: 3000, ref: 60, cct: [5600, 5600], src: 'est' };
+const SIM_ISOS = [100, 200, 400, 800, 1600, 3200, 6400];
+const SIM_SHUTTERS = ['1/25', '1/30', '1/50', '1/60', '1/100', '1/125', '1/200', '1/250'];
+const SIM_MAX_SHADOW = 6;          // 그림자를 만드는 조명 수 상한 (성능)
+let lightSimOn = false, simBeamsOn = true, simPending = false;
+
+function photoOf(eq) { return (eq && PHOTO[eq.id]) || PHOTO_DEFAULT; }
+function simExpo() {
+    if (!state.simExpo) state.simExpo = { iso: 400, sh: '1/50', amb: 20 };
+    return state.simExpo;
+}
+function simSecs(s) { const p = String(s).split('/'); return p.length === 2 ? (+p[0] / +p[1]) : (+s || 0.02); }
+function simFstop() { const c = activeCam()[1]; return (c && c.fstop) || 4; }
+function simNearestStop(v) {
+    let best = FSTOPS[0];
+    FSTOPS.forEach(f => { if (Math.abs(Math.log2(f / v)) < Math.abs(Math.log2(best / v))) best = f; });
+    return best;
+}
+const simOmega = deg => 2 * Math.PI * (1 - Math.cos(deg * Math.PI / 360));
+const simSmooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const simFmt = x => Math.round(x).toLocaleString('ko-KR');
+
+// 조립된 모디파이어가 빛을 어떻게 바꾸는가 (빔각 범위·효율·가장자리·그림자 부드러움)
+// near = 섀도 카메라 시작 거리. 소프트박스 천 안쪽에서 그림자가 막히지 않도록 모디파이어 깊이만큼 띄운다.
+function modOptics(it) {
+    for (const p of rigParts(it)) {
+        if (p.slot !== 'mod') continue;
+        const me = EQUIPMENT.find(e => e.id === p.eqId) || { id: p.eqId, product: '' };
+        const ms = specOf(p.eqId) || {};
+        if (isTriflector(me) || (typeof isRoundReflector === 'function' && isRoundReflector(me))) continue;   // 반사판: 직접광엔 영향 없음
+        if ((typeof isNanlink === 'function' && isNanlink(me)) || (typeof isS3Bracket === 'function' && isS3Bracket(me))) continue;
+        if (isProjection(me)) return { name: '프로젝션', min: 19, max: 36, def: 26, eff: 0.35, pen: 0.05, soft: 0.5, near: 0.45 };
+        if (isFresnelMod(me)) return { name: '프레넬', min: 12, max: 45, def: 25, eff: 0.8, pen: 0.15, soft: 1, near: 0.25 };
+        if (isLanternSoftbox(me)) return { name: '랜턴', min: 150, max: 170, def: 160, eff: 0.45, pen: 1, soft: 14, near: (ms.w || 0.85) + 0.12 };
+        if (typeof isPtGrid === 'function' && isPtGrid(me)) return { name: '튜브 소프트박스', min: 50, max: 90, def: 60, eff: 0.45, pen: 0.9, soft: 6, near: 0.15 };
+        if ((typeof isFrameDiffuser === 'function' && isFrameDiffuser(me)) || (ms.d || 0) <= 0.2)
+            return { name: '디퓨저', min: 90, max: 120, def: 110, eff: 0.5, pen: 0.95, soft: 10, near: 0.55 };
+        return { name: '소프트박스', min: 80, max: 120, def: 100, eff: 0.55, pen: 0.95, soft: 9, near: Math.max(0.3, (ms.d || 0.5) + 0.1) };
+    }
+    return null;
+}
+function lightOptics(eq, it) {
+    const P = photoOf(eq);
+    const O = modOptics(it) || { name: P.ref >= 100 ? '기본(면광원)' : '기본 리플렉터',
+        min: Math.max(10, P.ref - 25), max: Math.min(170, P.ref + 25), def: P.ref,
+        eff: 1, pen: P.ref >= 100 ? 0.9 : 0.35, soft: P.soft || 1.5, near: 0.15 };
+    const want = it.lt && it.lt.beam != null ? +it.lt.beam : O.def;
+    return Object.assign({}, O, { beam: Math.max(O.min, Math.min(O.max, want)) });
+}
+function lightCCT(eq, it) {
+    const c = photoOf(eq).cct;
+    const v = it.lt && it.lt.cct ? +it.lt.cct : Math.round((c[0] + c[1]) / 200) * 100;
+    return Math.max(c[0], Math.min(c[1], v));
+}
+function lightLevel(eq, it) {
+    const L = it.lt || {};
+    return photoOf(eq).flash ? Math.pow(2, -(L.pw || 0)) : (L.dim == null ? 100 : +L.dim) / 100;
+}
+function lightCd(eq, it) {
+    const P = photoOf(eq), O = lightOptics(eq, it);
+    const at1m = P.flash ? 2.5 * P.gn * P.gn / simSecs(simExpo().sh) : P.lux1m;
+    return at1m * O.eff * simOmega(P.ref) / simOmega(O.beam) * lightLevel(eq, it);
+}
+// 색온도 → 선형 RGB (밝기는 1로 정규화: 색온도를 바꿔도 광량은 그대로)
+function cctColor(k) {
+    k /= 100; let r, g, b;
+    if (k <= 66) { r = 255; g = 99.4708025861 * Math.log(k) - 161.1195681661; }
+    else { r = 329.698727446 * Math.pow(k - 60, -0.1332047592); g = 288.1221695283 * Math.pow(k - 60, -0.0755148492); }
+    b = k >= 66 ? 255 : k <= 19 ? 0 : 138.5177312231 * Math.log(k - 10) - 305.0447927307;
+    const c = v => Math.max(0, Math.min(255, v)) / 255;
+    const col = new THREE.Color(c(r), c(g), c(b)).convertSRGBToLinear();
+    const Y = 0.2126 * col.r + 0.7152 * col.g + 0.0722 * col.b;
+    return col.multiplyScalar(1 / Math.max(Y, 1e-4));
+}
+
+// buildItemMesh 의 LIT 헤드에 실제 스포트라이트를 붙인다 (y,z = 헤드 기준 발광면 위치)
+function attachSimLight(head, eq, it, y, z) {
+    if (!R3 || !lightSimOn || (it.lt && it.lt.on === false)) return;
+    const s = new THREE.SpotLight(0xffffff, 0, 0, 0.5, 0.3, 2);
+    const t = new THREE.Object3D();
+    s.position.set(0, y, z); t.position.set(0, y, z + 1);
+    head.add(s); head.add(t); s.target = t;
+    if (shadowsOn && (R3.simShadowN || 0) < SIM_MAX_SHADOW) {
+        R3.simShadowN = (R3.simShadowN || 0) + 1;
+        s.castShadow = true;
+        s.shadow.mapSize.set(1024, 1024);
+        s.shadow.bias = -0.0004; s.shadow.normalBias = 0.02;
+        s.shadow.camera.far = 30;
+    }
+    const cone = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+        side: THREE.DoubleSide, toneMapped: false }));
+    cone.position.set(0, y, z);
+    cone.raycast = () => {};            // 빔은 클릭·가림 계산에서 제외
+    head.add(cone);
+    const rec = { s, cone, eq, it, fid: null, faceLux: null };
+    R3.lights.push(rec);
+    updateSimLight(rec);
+}
+function updateSimLight(rec) {
+    const { s, eq, it, cone } = rec, O = lightOptics(eq, it);
+    const col = cctColor(lightCCT(eq, it));
+    s.color.copy(col);
+    s.intensity = lightCd(eq, it);
+    s.angle = Math.min(O.beam / 2, 85) * Math.PI / 180;
+    s.penumbra = O.pen;
+    if (s.castShadow) {
+        s.shadow.radius = O.soft;
+        s.shadow.camera.near = O.near;
+        s.shadow.camera.updateProjectionMatrix();
+    }
+    const len = 2.4, r = len * Math.tan(Math.min(s.angle, 1.35));
+    if (cone.geometry) cone.geometry.dispose();
+    cone.geometry = new THREE.ConeGeometry(r, len, 32, 1, true).translate(0, -len / 2, 0).rotateX(-Math.PI / 2);
+    cone.material.color.copy(col).multiplyScalar(0.6);
+    cone.material.opacity = (0.015 + 0.05 * Math.min(1, lightLevel(eq, it))) * Math.min(1, 40 / O.beam);
+    cone.visible = simBeamsOn;
+}
+
+// 한 지점(p, 법선 n)에 떨어지는 조도. 다른 장비·인물에 가리면 0.
+function simLuxAt(p, n) {
+    const ray = new THREE.Raycaster();
+    const lp = new THREE.Vector3(), tp = new THREE.Vector3(), v = new THREE.Vector3(), d0 = new THREE.Vector3();
+    const per = R3.lights.map(rec => {
+        const s = rec.s;
+        s.getWorldPosition(lp); s.target.getWorldPosition(tp);
+        v.copy(lp).sub(p);
+        const dist = v.length(); if (dist < 1e-3) return 0;
+        v.divideScalar(dist);
+        const ci = n.dot(v); if (ci <= 0) return 0;
+        d0.copy(tp).sub(lp).normalize();
+        const sf = simSmooth(Math.cos(s.angle), Math.cos(s.angle * (1 - s.penumbra)), -d0.dot(v));
+        if (sf <= 0) return 0;
+        if (shadowsOn) {
+            ray.set(p.clone().addScaledVector(n, 0.01), v);
+            ray.far = Math.max(0, dist - 0.05);
+            const hit = ray.intersectObjects(R3.picks, true).find(h =>
+                h.object.userData.fid !== rec.fid && h.object.visible
+                && !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.5));
+            if (hit) return 0;
+        }
+        return s.intensity * sf * ci / (dist * dist);
+    });
+    return { per, tot: per.reduce((a, b) => a + b, simExpo().amb) };
+}
+// 측광할 피사체: 선택한 피사체 → 카메라에 가장 가까운 피사체 → 첫 피사체
+function simTarget(f) {
+    const subs = f.subjects || [];
+    if (!subs.length) return null;
+    if (isSubjKey(three3Sel)) { const s = subs.find(x => 's:' + x.id === three3Sel); if (s) return s; }
+    const cam = activeCam()[1];
+    if (!cam) return subs[0];
+    let best = subs[0], bd = Infinity;
+    subs.forEach(s => { const d = Math.hypot(s.x - cam.x, s.y - cam.y); if (d < bd) { bd = d; best = s; } });
+    return best;
+}
+// 얼굴 정면·양 뺨·머리 윗뒤 (subjectMesh 의 머리 위치·크기와 같은 비율)
+function simPoints(sj) {
+    const H = sj.h || 1.7, drop = sj.pose === 'sit' ? H * 0.215 : 0;
+    const c = new THREE.Vector3(sj.x, H * 0.93 - drop, sj.y), r = H * 0.052 * 1.05 + 0.03;
+    const yaw = -(sj.rot || 0) * Math.PI / 180;
+    const dir = a => new THREE.Vector3(Math.sin(yaw + a), 0, Math.cos(yaw + a));
+    const pt = (n, name) => ({ name, n, p: c.clone().addScaledVector(n, r) });
+    const back = dir(Math.PI).multiplyScalar(0.6).add(new THREE.Vector3(0, 1, 0)).normalize();
+    return [pt(dir(0), '얼굴 정면'), pt(dir(0.96), '왼뺨'), pt(dir(-0.96), '오른뺨'), pt(back, '머리 윗뒤')];
+}
+function simRefreshSoon() {
+    if (simPending) return;
+    simPending = true;
+    const go = () => { simPending = false; simRefresh(); };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else go();
+}
+function simRefresh() {
+    const hud = document.getElementById('lux-hud');
+    if (hud) hud.style.display = lightSimOn && R3 ? 'block' : 'none';
+    if (!lightSimOn || !R3) return;
+    const ex = simExpo(), t = simSecs(ex.sh), N = simFstop();
+    // 화면 노출 = 카메라 설정 그대로 (18% 회색이 적정 노출일 때 중간 밝기)
+    R3.renderer.toneMappingExposure = 0.6 * Math.PI * t * ex.iso / (250 * N * N);
+    R3.lights.forEach(rec => {
+        if (rec.fid) return;
+        let o = rec.s; while (o && !(o.userData && o.userData.fid)) o = o.parent;
+        rec.fid = o ? o.userData.fid : null;
+    });
+    const out = document.getElementById('lux-read');
+    const lst = document.getElementById('lx-lights');
+    const f = ensure3D(currentScene());
+    const sj = simTarget(f);
+    if (!R3.lights.length) {
+        out.innerHTML = '<span class="lx-empty">켜진 조명이 없습니다 · 배치도에서 조명(LIT)을 놓아주세요</span>';
+        lst.innerHTML = ''; return;
+    }
+    if (!sj) {
+        out.innerHTML = '<span class="lx-empty">👤 피사체를 추가하면 얼굴에 떨어지는 빛을 계산합니다</span>';
+        lst.innerHTML = ''; return;
+    }
+    R3.scene.updateMatrixWorld();
+    const res = simPoints(sj).map(P => Object.assign({ name: P.name }, simLuxAt(P.p, P.n)));
+    const face = res[0].tot, need = 250 * N * N / (t * ex.iso);
+    const diff = Math.log2(Math.max(face, 0.01) / need);
+    const recN = Math.sqrt(face * t * ex.iso / 250);
+    const l = res[1].tot, r = res[2].tot, hi = Math.max(l, r), lo = Math.max(0.1, Math.min(l, r));
+    const sd = x => (x >= 0 ? '+' : '') + x.toFixed(1);
+    const recTxt = recN < FSTOPS[0] * 0.9 ? `F${FSTOPS[0]} 이하` : `F${simNearestStop(recN)}`;
+    out.innerHTML =
+        `<div class="lx-big"><small>얼굴 조도</small><b>${simFmt(face)} lux</b></div>`
+      + `<div><small>권장 조리개</small><b>${recTxt}</b></div>`
+      + `<div><small>현재 F${N} 기준</small><b class="${Math.abs(diff) > 1 ? 'lx-warn' : ''}">${sd(diff)} stop</b></div>`
+      + `<div><small>뺨 밝은쪽:어두운쪽</small><b>${(hi / lo).toFixed(1)} : 1</b></div>`
+      + `<div><small>머리 윗뒤</small><b>${simFmt(res[3].tot)} lux</b></div>`;
+    R3.lights.forEach((rc, i) => { rc.faceLux = res[0].per[i]; });
+    lst.innerHTML = R3.lights.map(rc =>
+        `<span>${escapeHtmlSim(dispName(rc.eq))} <b>${simFmt(rc.faceLux)}</b> lx</span>`).join('')
+        + `<span class="lx-amb">환경광 ${simFmt(ex.amb)} lx</span>`;
+    const so = selObj();
+    if (so && so.kind !== 'subj') {
+        const eq = EQUIPMENT.find(e => e.id === so.o.eqId);
+        if (eq && eq.cat === 'LIT') syncLightInfo(so.o, eq);
+    }
+}
+function escapeHtmlSim(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// 시뮬레이션 ON: 보기용 3점 조명을 끄고 물리 단위(cd·lux)로 렌더
+function applySimMode() {
+    if (!R3) return;
+    const r = R3.renderer, on = lightSimOn;
+    r.physicallyCorrectLights = on;
+    if (THREE.sRGBEncoding !== undefined) r.outputEncoding = on ? THREE.sRGBEncoding : THREE.LinearEncoding;
+    r.shadowMap.type = on ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // PCF 여야 소프트박스 그림자 흐림(radius)이 먹음
+    (R3.base || []).forEach(l => { l.visible = !on; });
+    if (R3.hemi) {
+        if (on) { R3.hemi.color.set(0xffffff); R3.hemi.groundColor.set(0x3a3a3a); R3.hemi.intensity = simExpo().amb; }
+        else { R3.hemi.color.set(0xa8c4e8); R3.hemi.groundColor.set(0x20242b); R3.hemi.intensity = 0.85; }
+    }
+    R3.scene.background = on ? new THREE.Color(0x07090b) : R3.sky;
+    R3.scene.fog = on ? null : R3.fog;
+    if (!on) r.toneMappingExposure = 1.15;
+    R3.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    const b = document.getElementById('ls-btn');
+    if (b) { b.textContent = on ? '💡 조명 시뮬 ON' : '💡 조명 시뮬 OFF'; b.classList.toggle('primary', on); }
+    const ex = simExpo();
+    const iso = document.getElementById('lx-iso'), sh = document.getElementById('lx-sh');
+    if (iso) iso.innerHTML = SIM_ISOS.map(v => `<option value="${v}"${v == ex.iso ? ' selected' : ''}>${v}</option>`).join('');
+    if (sh) sh.innerHTML = SIM_SHUTTERS.map(v => `<option value="${v}"${v === ex.sh ? ' selected' : ''}>${v}</option>`).join('');
+    const amb = document.getElementById('lx-amb'); if (amb) amb.value = ex.amb;
+    const av = document.getElementById('lx-amb-v'); if (av) av.textContent = ex.amb + ' lx';
+    const bb = document.getElementById('lx-beam'); if (bb) bb.classList.toggle('primary', simBeamsOn);
+}
+function toggleLightSim() {
+    if (!R3 && !init3D()) return;
+    lightSimOn = !lightSimOn;
+    state.lightSim = lightSimOn;
+    saveState();
+    applySimMode(); build3D(); showSel();
+    setStatus(lightSimOn
+        ? '조명 시뮬레이션을 켰습니다. 조명 장비의 광량·빔각으로 장면을 비추고 피사체 조도를 계산합니다.'
+        : '조명 시뮬레이션을 껐습니다.');
+}
+function setSimExpo(key, v) {
+    const ex = simExpo();
+    ex[key] = key === 'sh' ? String(v) : +v;
+    saveState();
+    if (!R3) return;
+    if (key === 'amb') {
+        if (lightSimOn && R3.hemi) R3.hemi.intensity = ex.amb;
+        const av = document.getElementById('lx-amb-v'); if (av) av.textContent = ex.amb + ' lx';
+    }
+    if (key === 'sh') R3.lights.forEach(updateSimLight);   // 플래시는 셔터에 따라 등가 광량이 바뀜
+    simRefreshSoon();
+}
+function toggleSimBeams() {
+    simBeamsOn = !simBeamsOn;
+    if (R3) R3.lights.forEach(rec => { rec.cone.visible = simBeamsOn; });
+    const bb = document.getElementById('lx-beam'); if (bb) bb.classList.toggle('primary', simBeamsOn);
+}
+
+// ───────── 선택한 조명의 광량 패널 ─────────
+function selectedLight() {
+    const f = ensure3D(currentScene());
+    const it = three3Sel && f.items[three3Sel];
+    const eq = it && EQUIPMENT.find(e => e.id === it.eqId);
+    return eq && eq.cat === 'LIT' ? [it, eq] : [null, null];
+}
+function setLight(key, v, live) {
+    if (isViewOnly()) return;               // 공유(보기 전용): 조명 값 변경 금지
+    const [it, eq] = selectedLight();
+    if (!it) return;
+    if (!it.lt) it.lt = {};
+    const P = photoOf(eq);
+    if (key === 'on') it.lt.on = it.lt.on === false;
+    else if (key === 'dim' && P.flash) it.lt.pw = Math.max(0, Math.min(7, 7 - Math.round(+v)));
+    else if (key === 'tilt') it.lt.tilt = Math.max(-90, Math.min(60, Math.round(+v)));
+    else if (!isNaN(parseFloat(v))) it.lt[key] = +v;
+    syncLightPanel(it, eq);
+    if (live) {                               // 슬라이더 드래그 중: 다시 짓지 않고 빛만 갱신
+        const rec = R3 && R3.lights.find(r => r.it === it);
+        if (rec) updateSimLight(rec);
+        if (key === 'tilt' && R3) {
+            const m = R3.picks.find(x => x.userData.fid === three3Sel);
+            const hd = m && m.getObjectByName('head_LIT');
+            if (hd) { hd.rotation.order = 'YXZ'; hd.rotation.x = -it.lt.tilt * Math.PI / 180; }
+        }
+        simRefreshSoon();
+        return;
+    }
+    saveState(); build3D(); showSel();
+}
+function aimLightAtSubject() {
+    if (isViewOnly()) return;
+    const [it] = selectedLight();
+    if (!it) return;
+    const f = ensure3D(currentScene());
+    const subs = f.subjects || [];
+    if (!subs.length) { alert('피사체가 없습니다. "👤 피사체 추가"를 먼저 눌러주세요.'); return; }
+    let best = subs[0], bd = Infinity;
+    subs.forEach(s => { const d = Math.hypot(s.x - it.x, s.y - it.y); if (d < bd) { bd = d; best = s; } });
+    const a = subjectAim(best);
+    const dx = a.x - it.x, dz = a.z - it.y, dy = a.y - ((it.h3 || 0) + 0.15);
+    it.rot = Math.round(Math.atan2(-dx, dz) * 180 / Math.PI);   // 헤드는 +Z 로 빛을 냄 (yaw = -rot)
+    if (!it.lt) it.lt = {};
+    it.lt.tilt = Math.max(-90, Math.min(60, Math.round(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI)));
+    saveState(); build3D(); showSel();
+    setStatus(`조명을 피사체 얼굴 쪽으로 돌렸습니다 (수평 거리 ${Math.hypot(dx, dz).toFixed(2)}m)`);
+}
+function syncLightPanel(it, eq) {
+    const g = id => document.getElementById(id);
+    const box = g('ip-lt');
+    if (!box) return;
+    box.style.display = 'block';
+    const P = photoOf(eq), O = lightOptics(eq, it), L = it.lt || {};
+    const dim = g('lt-dim');
+    if (P.flash) {
+        dim.min = 0; dim.max = 7; dim.step = 1; dim.value = 7 - (L.pw || 0);
+        g('lt-dim-l').textContent = '출력'; g('lt-dim-v').textContent = '1/' + Math.pow(2, L.pw || 0);
+    } else {
+        dim.min = 1; dim.max = 100; dim.step = 1; dim.value = L.dim == null ? 100 : L.dim;
+        g('lt-dim-l').textContent = '디머'; g('lt-dim-v').textContent = (L.dim == null ? 100 : L.dim) + '%';
+    }
+    const cc = g('lt-cct'), k = lightCCT(eq, it);
+    cc.min = P.cct[0]; cc.max = Math.max(P.cct[1], P.cct[0] + 100); cc.step = 100; cc.value = k;
+    cc.disabled = P.cct[0] === P.cct[1];
+    g('lt-cct-v').textContent = k + 'K';
+    const bm = g('lt-beam');
+    bm.min = O.min; bm.max = O.max; bm.step = 1; bm.value = O.beam;
+    g('lt-beam-v').textContent = Math.round(O.beam) + '°';
+    const tl = g('lt-tilt'); tl.value = L.tilt || 0;
+    g('lt-tilt-v').textContent = (L.tilt || 0) + '°';
+    const on = g('lt-on');
+    on.textContent = L.on === false ? '○ 꺼짐' : '● 켜짐';
+    on.classList.toggle('primary', L.on !== false);
+    g('lt-mod').textContent = O.name + (P.src === 'spec' ? '' : ' · 추정 스펙');
+    syncLightInfo(it, eq);
+}
+function syncLightInfo(it, eq) {
+    const el = document.getElementById('lt-info');
+    if (!el) return;
+    const cd = lightCd(eq, it);
+    let s = `광도 <b>${simFmt(cd)} cd</b> · 정면 1m에서 ${simFmt(cd)} lux`;
+    if (!lightSimOn) s += '<br>상단 <b>💡 조명 시뮬</b>을 켜면 장면과 피사체 조도에 반영됩니다';
+    else if (it.lt && it.lt.on === false) s += '<br>꺼져 있습니다';
+    else {
+        const rec = R3 && R3.lights.find(r => r.it === it);
+        if (rec && rec.faceLux != null) s += `<br>피사체 얼굴에 <b>${simFmt(rec.faceLux)} lux</b>`;
+    }
+    if (photoOf(eq).flash) s += '<br>플래시: 셔터 1/250 이하(동조) 기준';
+    el.innerHTML = s;
+}
+
 function build3D() {
     const f = ensure3D(currentScene());
     updateEmptyHints();
     if (!R3) return;
     const W = R3.world;
     while (W.children.length) W.remove(W.children[0]);
-    R3.picks = []; R3.lights = [];
+    R3.picks = []; R3.lights = []; R3.simShadowN = 0;
 
     // 바닥 + 방
     const rooms = f.rooms.length ? f.rooms : [{ id: '_d', name: '기본', x: 0, y: 0, w: 8, h: 6 }];
@@ -7974,6 +8433,7 @@ function build3D() {
     populateLensSelect();
     updateEmptyHints();
     updateCamPanel();
+    simRefresh();
 }
 
 // ───────── 카메라 화각 프러스텀 ─────────
@@ -8106,6 +8566,8 @@ function showSel() {
     const f = ensure3D(currentScene());
     const so = selObj();
     const pr = document.getElementById('ip-pose');
+    const ltBox = document.getElementById('ip-lt');
+    if (ltBox) ltBox.style.display = 'none';
     if (so && so.kind === 'subj') {           // ── 피사체 ──
         const sj = so.o;
         el.innerHTML = `👤 피사체 · 키 ${sj.h.toFixed(2)}m · `
@@ -8172,6 +8634,7 @@ function showSel() {
             }).join('<br>');
         }
         document.getElementById('ip-info').innerHTML = info;
+        if (eq.cat === 'LIT') syncLightPanel(it, eq);
     } else if (ip) ip.style.display = 'none';
 }
 function syncItemPanel(it) {
