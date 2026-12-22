@@ -1207,6 +1207,144 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   #status-info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #floor-stats:empty{display:none}
 }
+
+/* ═══════════════════════════════════════════════════
+   2026-12 장비 리스트 개편: 상세 중심 + 점검표 (밝은 화면)
+   ═══════════════════════════════════════════════════ */
+#app[data-mode=list]{color-scheme:light;color:var(--tx-0);background:var(--bg-0);
+  --bg-0:#F6F6F3; --bg-1:#FFFFFF; --bg-2:#F4F4F0; --bg-3:#FFFFFF; --bg-4:#ECECE6;
+  --line:#DDDDD6; --line-2:#C9C9C2; --tx-0:#1A1A18; --tx-1:#3C3C38; --tx-2:#5C5C56; --tx-3:#6A6A64;
+  --acc:#1D43A8; --acc-dim:#1D43A8; --acc-soft:#E3EBFC; --blue:#1D43A8;
+  --warn:#8A4200; --danger:#9C2323; --ok:#1E6A37; --ok-tx:#1E6A37; --ok-bg:#E4F3E8}
+#app[data-mode=list] button:hover{border-color:#A9A9A0}
+#app[data-mode=list] button.primary:hover{background:#163588;border-color:#163588}
+#app[data-mode=list] ::-webkit-scrollbar-thumb{background:#C9C9C2;background-clip:padding-box}
+#app[data-mode=list] #main{background:var(--bg-0)}
+#app[data-mode=list] #toolbar{background:var(--bg-0);border-bottom-color:var(--line)}
+#app[data-mode=list] .dropdown-menu button:hover{background:var(--bg-4);color:var(--tx-0)}
+#app[data-mode=list] #side .plist-item.on{background:var(--acc-soft)}
+#app[data-mode=list] #side .plist-item.on .pi-s,#app[data-mode=list] #side .plist-item.on .pi-n{color:var(--tx-2)}
+#app[data-mode=list] .lstat.ok{border-color:#B9DDC4;background:#E4F3E8}
+#app[data-mode=list] .lstat.fix{border-color:#EBCB9B;background:#FFF0D9}
+#app[data-mode=list] .cat-chip.on{background:#1A1A18;border-color:#1A1A18;color:#fff}
+#app[data-mode=list] .cat-chip.on .cn{color:#D5D5CE}
+#list-tools{flex-wrap:wrap;row-gap:8px;gap:8px;align-items:center}
+#lq{width:230px !important;font-size:14px}
+#list-wrap .only-list{display:none}
+#list-wrap[data-view=detail]{display:flex;flex-direction:column;overflow:hidden}
+#list-wrap:not([data-view=list]) #list-summary{display:none}
+#list-chips{padding:14px 18px 12px}
+.cat-chip{padding:0 13px;min-height:34px;font-size:13px;font-weight:500}
+.cat-chip .cn{font-size:12px;font-weight:500}
+#list-body{padding:0 18px 28px}
+#list-summary{padding-bottom:4px;position:static;background:none}
+.ltable th{top:0}
+
+.src{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+.src-off{background:#E3EBFC;color:#1D43A8}.src-m3d{background:#D9F0EC;color:#0B5F54}
+.src-avg{background:#ECE7FA;color:#4E3699}.src-est{background:#FCE8D2;color:#8A4200}
+.src-tmp{background:#ECECEA;color:#4A4A46}.src-none{background:#FBE2E2;color:#9C2323}
+i.src-off{background:#3E66D1}i.src-m3d{background:#1E8A7B}i.src-avg{background:#6E54C2}
+i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:#C44B4B}
+#list-body .card{background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+#list-body h3{font-size:16px;font-weight:700;margin-bottom:10px}
+#list-body h3 .src{margin-left:6px}
+#list-body .card p{font-size:13px;line-height:1.6;color:var(--tx-1)}
+
+/* 상세 */
+#list-wrap[data-view=detail] #list-chips{flex:none}
+#list-wrap[data-view=detail] #list-body{flex:1;min-height:0;padding-bottom:0}
+.dt{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;height:100%;max-width:1280px;margin:0 auto}
+#dt-nav{background:var(--bg-1);border:1px solid var(--line);border-radius:14px 14px 0 0;border-bottom:none;padding:8px 10px 24px;overflow-y:auto;min-height:0}
+.dt-g{font-size:12px;font-weight:700;color:var(--tx-2);padding:12px 6px 4px}
+#dt-nav .dt-it{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:7px 10px;border:none;background:transparent;
+  border-radius:10px;text-align:left;white-space:normal;color:var(--tx-0)}
+#dt-nav .dt-it:hover{background:var(--bg-2)}
+#dt-nav .dt-it.on{background:var(--blue);color:#fff}
+.dt-it i{width:9px;height:9px;border-radius:5px;flex:none}
+.dt-it.on i{box-shadow:0 0 0 2px #fff}
+.dt-tx{flex:1;min-width:0}
+.dt-tx b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.dt-tx small{display:block;font-size:12px;opacity:.8}
+.dt-it em{font-style:normal;font-size:11px;font-weight:600;color:var(--warn);flex:none}
+.dt-it.on em{color:#fff}
+#dt-main{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:14px;padding-bottom:28px}
+#dt-main>*{flex:none}
+.dt-back.show{display:block !important}
+.dt-back{display:none;align-self:flex-start;min-height:40px;font-size:14px}
+.dt-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+.dt-title h2{font-size:26px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.dt-title .lstat{font-size:13px;padding:5px 12px;flex:none}
+.dt-dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dt-dims div{background:var(--bg-2);border-radius:10px;padding:11px 14px}
+.dt-dims span{display:block;font-size:12px;color:var(--tx-2)}
+.dt-dims b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dt-fig{height:210px;background:#FAFAF7;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:16px;margin-bottom:10px}
+.dt-box{background:#C9D6F5;border:2px solid #1D43A8;border-radius:4px;max-width:100%}
+.dt-no{align-self:center;font-size:14px;color:var(--danger)}
+.dt-ruler{position:relative;height:210px;background:#FAFAF7;border-radius:10px;margin:0 0 10px 46px}
+.dt-ruler small{position:absolute;left:-44px;font-size:11px;color:var(--tx-3);transform:translateY(50%)}
+.dt-man{position:absolute;left:0;right:0;border-top:2px dashed #B8B8B0}
+.dt-man span{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--tx-2)}
+.dt-band{position:absolute;left:14%;width:20%;background:#9DB4EE;border-radius:6px}
+.dt-def{position:absolute;left:8%;width:32%;border-top:3px solid #1D43A8}
+.dt-def span{position:absolute;left:calc(100% + 8px);top:-10px;font-size:12px;font-weight:600;color:#1D43A8;white-space:nowrap}
+#list-body .dt-p{font-size:15px;color:var(--tx-0)}
+#list-body .dt-warn{background:#FFF6E5;color:#7A4100;border-radius:8px;padding:8px 12px;margin-top:8px}
+.dt-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.dt-tags span{font-size:13px;font-weight:500;background:var(--bg-2);border-radius:999px;padding:6px 12px}
+.dt-link{border:none;background:transparent;color:var(--acc);padding:4px;font-size:13px;text-decoration:underline}
+.dt-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dt-form span{display:block;font-size:12px;color:var(--tx-2);margin-bottom:4px}
+.dt-form .ledit{border-color:var(--line-2);min-height:38px;font-size:14px;padding:0 10px;border-radius:8px}
+.dt-act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dt-act button{min-height:40px;font-size:13px;padding:0 14px}
+.dt-act .quiet{color:var(--danger);border-color:transparent;background:transparent;margin-left:auto}
+
+/* 점검표 */
+.au-sum{margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.au-t{font-size:15px}
+.au-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
+.au-f{display:flex;flex-wrap:wrap;gap:8px}
+.au-f i{width:9px;height:9px;border-radius:5px}
+.au-only{color:var(--warn);border-color:#D9A066}
+#app[data-mode=list] .au-only.on{background:#8A4200;border-color:#8A4200}
+.au-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg-1)}
+.au{width:100%;min-width:920px;border-collapse:collapse}
+.au th{background:#F1F1EC;font-size:12px;font-weight:600;color:var(--tx-1);text-align:left;padding:10px 14px;white-space:nowrap}
+.au td{padding:10px 14px;border-top:1px solid #ECECE6;font-size:14px;line-height:1.45;vertical-align:middle}
+.au tbody tr{cursor:pointer}.au tbody tr:hover{background:var(--bg-2)}
+.au td b{font-weight:600}.au td small{display:block;font-size:12px;color:var(--tx-2)}
+.au .num{font-variant-numeric:tabular-nums}
+.au .num small{display:inline}
+.au-r{display:block;position:relative;height:6px;background:#EEEEE8;border-radius:3px;margin-top:4px;overflow:hidden}
+.au-r i{position:absolute;top:0;bottom:0;background:#9DB4EE;border-radius:3px}
+.au-i{font-size:13px !important;color:#6B3A00}.au-i span{color:var(--tx-3)}
+
+/* 카드 보기 */
+#list-cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.lcard{cursor:pointer;border-radius:14px}
+.lcard .cname{font-size:14px;margin-bottom:4px}
+.lcard .csize{font-size:12.5px;color:var(--tx-1);font-variant-numeric:tabular-nums}
+
+@media (max-width:1040px){.dt{grid-template-columns:260px minmax(0,1fr)}.dt-form{grid-template-columns:1fr}}
+@media (max-width:720px){
+  #list-chips{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+  #list-chips::-webkit-scrollbar{display:none}
+  #list-body{padding:0 10px 20px}
+  #list-body .card{padding:14px 15px}
+  .dt{display:block}
+  #dt-nav,#dt-main{height:100%}
+  .dt[data-open="1"] #dt-nav{display:none}
+  .dt:not([data-open="1"]) #dt-main{display:none}
+  .dt-back{display:block}
+  .dt-two{grid-template-columns:1fr}
+  .dt-title h2{font-size:22px}
+  .dt-dims b{font-size:19px}.dt-dims div{padding:9px 11px}
+  .dt-form .ledit{font-size:16px;min-height:42px}
+  .dt-act button{min-height:44px;flex:1 1 100%}.dt-act .quiet{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -1441,8 +1579,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
                 <select id="lbrand" onchange="listState.brand=this.value;renderList()"
                         title="브랜드로 거르기"><option value="">브랜드 전체</option></select>
                 <span class="seg" id="lview">
-                    <button data-v="list" class="on" onclick="setListView('list')" title="목록(표)로 보기">≡ 목록</button>
-                    <button data-v="card" onclick="setListView('card')" title="카드(갤러리)로 보기">▦ 카드</button>
+                    <button data-v="detail" class="on" onclick="setListView('detail')" title="장비 하나를 크기·높이·근거까지 보기">상세</button>
+                    <button data-v="audit" onclick="setListView('audit')" title="치수 근거와 확인할 점을 표로 점검">점검표</button>
+                    <button data-v="list" onclick="setListView('list')" title="별칭·상태·보관위치를 표에서 바로 고치기">편집표</button>
+                    <button data-v="card" onclick="setListView('card')" title="카드(갤러리)로 보기">카드</button>
                 </span>
                 <select id="lsort" onchange="listState.sort=this.value;renderList()">
                     <option value="cat">카테고리순</option>
@@ -3669,7 +3809,7 @@ async function loadEquipmentFromServer() {
         rows.forEach(r => EQUIPMENT.push(rowToEq(r)));
         // 치수도 함께
         try {
-            const sp = await sbFetch('/rest/v1/gear_specs?select=id,w,d,h,h_min,h_max,default_h,src');
+            const sp = await sbFetch('/rest/v1/gear_specs?select=id,w,d,h,h_min,h_max,default_h,src,rule,basis');
             applyServerSpecs(sp);
         } catch (e) { /* 치수는 없어도 동작 */ }
         eqSource = 'server';
@@ -4179,14 +4319,20 @@ function closePhoto() { document.getElementById('photo-modal').classList.remove(
 // ═══════════════════════════════════════════════════
 //  장비 목록 화면 — 앱의 중심
 // ═══════════════════════════════════════════════════
-let listState = { q: '', status: '', sort: 'cat', group: false, cat: 'ALL', only: '', brand: '', view: 'list' };
+let listState = { q: '', status: '', sort: 'cat', group: false, cat: 'ALL', only: '', brand: '', view: 'detail', src: '', issue: false };
 const listSel = new Set();
 // 소속(킷) 펼침 상태 (부모 자산번호). 세트 뷰에선 항상 펼침.
 const kitOpen = new Set();
 function eqKids(id) { return EQUIPMENT.filter(e => e.owner === id); }
 function eqOwned(e) { return !!(e.owner && EQUIPMENT.some(p => p.id === e.owner)); }
 function toggleKit(id) { if (kitOpen.has(id)) kitOpen.delete(id); else kitOpen.add(id); renderList(); }
-function setListView(v) { listState.view = v; renderList(); }
+function setListView(v, from) {
+    listState.view = v;
+    detailFrom = from || '';
+    state.listView = v;                       // 이 브라우저에서 마지막으로 쓴 보기를 기억한다
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderList();
+}
 
 // 사용자가 고친 값(별칭·보관위치·상태·비고)은 원본 위에 덮어쓴다
 function eqEdits() { return (state.eqEdits = state.eqEdits || {}); }
@@ -4420,7 +4566,7 @@ function syncListTools() {
     if (q) q.value = listState.q;
     if (st) st.value = listState.status;
     if (so) so.value = listState.sort;
-    if (gp) gp.classList.toggle('on', listState.group);
+    if (gp) { gp.classList.toggle('on', listState.group); gp.style.display = listState.view === 'list' ? '' : 'none'; }
     if (br) {                               // 브랜드 목록을 데이터에서 새로 채운다
         const brands = [...new Set(EQUIPMENT.map(e => e.brand).filter(Boolean))].sort();
         br.innerHTML = '<option value="">브랜드 전체</option>'
@@ -4458,6 +4604,8 @@ function renderList() {
     updateListSummary();
     syncListTools();
     renderListChips();
+    const wrap = document.getElementById('list-wrap');
+    if (wrap) wrap.dataset.view = listState.view;
     const rows = listRows();
     if (!rows.length) {
         body.innerHTML = `<div class="lempty"><b>조건에 맞는 장비가 없어요</b>
@@ -4465,6 +4613,17 @@ function renderList() {
         return;
     }
     if (listState.view === 'card') { body.innerHTML = listCardsHTML(rows); return; }
+    if (listState.view === 'audit') { body.innerHTML = listAuditHTML(rows); return; }
+    if (listState.view === 'detail') {        // 다시 그려도 보던 자리를 지킨다
+        const y = ['dt-nav', 'dt-main'].map(id => (document.getElementById(id) || {}).scrollTop || 0);
+        const was = detailId;
+        body.innerHTML = listDetailHTML(rows);
+        ['dt-nav', 'dt-main'].forEach((id, i) => {
+            const el = document.getElementById(id);
+            if (el && (i === 0 || was === detailId)) el.scrollTop = y[i];
+        });
+        return;
+    }
 
     const TH = [['', ''], ['자산번호', 'id'], ['화면에 뜨는 이름 / 정식 제품명', 'name'], ['별칭 (어려울 때만)', 'nick'],
                 ['카테고리', 'cat'], ['상태', 'status'], ['보관위치', ''], ['비고', ''], ['', '']];
@@ -4510,12 +4669,14 @@ function listCardsHTML(rows) {
         const col = CAT_COLORS[eq.cat] || '#888';
         const st = eq.status || '정상';
         const kids = eqKids(eq.id).length;
-        return `<div class="lcard${st === '폐기' ? ' dim' : ''}">
+        const si = specInfo(eq);
+        return `<div class="lcard${st === '폐기' ? ' dim' : ''}" onclick="openDetail('${eq.id}')">
             <div class="thumb" style="background:${col}22">${iconSvgFor(eq)}</div>
             <div class="cid">${eq.id}${kids ? ` · 🔗${kids}` : ''}</div>
             <div class="cname">${esc(dispName(eq))}</div>
-            <div class="crow"><span class="lstat ${statClass(st)}">${st}</span></div>
-            <div class="crow"><span class="cloc">📦 ${esc(eq.loc || '—')}</span></div>
+            <div class="csize">${sizeText(si)}</div>
+            <div class="crow">${srcChip(si.src)}<span class="lstat ${statClass(st)}">${st}</span></div>
+            ${eq.loc ? `<div class="crow"><span class="cloc">보관: ${esc(eq.loc)}</span></div>` : ''}
         </div>`;
     }).join('');
     return `<div id="list-cards">${cards}</div>`;
@@ -6683,6 +6844,8 @@ const SPEC_KEYS = Object.keys(SPECS).sort((a, b) => b.length - a.length);
 function applyServerSpecs(rows) {
     (rows || []).forEach(x => {
         if (!x || (x.w == null && x.h == null)) return;
+        SPEC_DB[x.id] = { ...x, w: x.w == null ? null : +x.w, d: x.d == null ? null : +x.d, h: x.h == null ? null : +x.h,
+                          h_min: x.h_min == null ? null : +x.h_min, h_max: x.h_max == null ? null : +x.h_max };
         if (SPECS[x.id]) return;                 // 클라이언트 정밀/전용 치수는 서버로 덮지 않음
         SPECS[x.id] = {
             w: +x.w || undefined, d: +x.d || undefined, h: +x.h || undefined,
@@ -9808,10 +9971,203 @@ function saveKitAsSet(root) {
 // 장비 리스트에서 이 장비를 찾아 보여준다
 function openInList(id) {
     listState.cat = 'ALL'; listState.status = ''; listState.brand = ''; listState.only = '';
-    listState.q = id;
+    listState.q = '';
+    detailId = id; detailOpen = true; detailFrom = ''; listState.view = 'detail';
     switchMode('list');
+    scrollDetailNav();
 }
 window.addEventListener('resize', syncShell);
+
+// ═══════════════════════════════════════════════════
+//  장비 리스트 (2026-12 개편): 상세 중심 + 점검표
+//  치수는 3D·평면도가 실제로 쓰는 값(specOf)을 cm 로 보여주고, 근거를 함께 적는다.
+// ═══════════════════════════════════════════════════
+const SRC_INFO = {
+    off:  { label: '공식 스펙', desc: '제조사가 공개한 치수예요. 가장 믿을 만해요.' },
+    m3d:  { label: '3D 실측', desc: 'EH 3D 모델에서 잰 값이에요. 실물과 거의 같아요.' },
+    avg:  { label: '업계 평균', desc: '같은 종류 제품의 평균이에요. 실제 모델과 조금 다를 수 있어요.' },
+    est:  { label: '추정', desc: '근거 없이 넣은 대략치예요. 한 번 재서 바꾸면 좋아요.' },
+    tmp:  { label: '임시값', desc: '분류 기본값을 그대로 쓴 값이에요. 실제 크기가 아니에요.' },
+    none: { label: '치수 없음', desc: '이 장비의 치수가 아직 없어요. 3D와 평면도에서는 분류 기본 크기로 그려요.' },
+};
+const SRC_KEYS = ['off', 'm3d', 'avg', 'est', 'tmp', 'none'];
+const SPEC_DB = {};                    // 서버 gear_specs 원본 행 (출처·근거 글 포함)
+let detailId = null, detailOpen = false, detailFrom = '';   // detailFrom: 점검표·카드에서 넘어왔으면 돌아갈 보기
+
+function cm(v) { return v == null ? null : Math.round(v * 1000) / 10; }
+// 이 장비만의(또는 계열의) 치수. 분류 기본값으로 떨어지면 null
+function ownSpec(id) {
+    if (SPECS[id]) return SPECS[id];
+    for (const k of SPEC_KEYS) if (k.length > 3 && id.startsWith(k)) return SPECS[k];
+    return null;
+}
+function dbSrcKey(r) {
+    const src = r.src || '', rule = r.rule || '', basis = r.basis || '';
+    if (/기본/.test(rule)) return 'tmp';
+    if (/3D\s*모델/.test(basis)) return 'm3d';
+    if (/공식/.test(src)) return 'off';
+    if (/평균/.test(src)) return 'avg';
+    return 'est';
+}
+// 화면에 쓰는 치수 정보 한 벌
+function specInfo(eq) {
+    const sp = ownSpec(eq.id), db = SPEC_DB[eq.id];
+    if (!sp) return { src: 'none', basis: '', diff: false };
+    const near = (a, b) => a == null || b == null || Math.abs(a - b) < 0.006;
+    const diff = !!db && !(near(sp.w, db.w) && near(sp.d, db.d) && near(sp.h, db.h)
+                        && near(sp.hMin, db.h_min) && near(sp.hMax, db.h_max));
+    // 서버 값과 앱 값이 같을 때만 서버의 출처를 믿는다. 다르면 앱에 적힌 출처를 쓴다.
+    const src = db && !diff ? dbSrcKey(db) : { spec: 'off', avg: 'avg' }[sp.src] || 'est';
+    const mount = sp.hMin != null ? sp.h : (MOUNTED[eq.cat] !== undefined ? defaultHeight(eq) : null);
+    return {
+        src, diff, basis: db && !diff ? (db.basis || '').replace(/,?\s*models\/\*_threejs\.js/, '') : '',
+        mislabeled: !!db && !diff && src === 'm3d' && /공식/.test(db.src || ''),
+        nobasis: !!db && !diff && src === 'off' && !db.basis,
+        w: cm(sp.w), d: cm(sp.d), h: cm(sp.h), min: cm(sp.hMin), max: cm(sp.hMax), def: cm(mount), db,
+    };
+}
+// 확인할 점: {t: 점검표용 짧은 말, d: 상세용 문장}
+function eqIssues(eq, si) {
+    si = si || specInfo(eq);
+    const out = [], st = eq.status || '정상';
+    if (st === '수리필요') out.push({ t: '수리 필요' + (eq.note ? ': ' + eq.note : ''), d: '수리가 필요한 장비예요.' + (eq.note ? ` 메모: ${eq.note}` : '') });
+    else if (st === '정상' && /고장|분실|파손/.test(eq.note || ''))
+        out.push({ t: eq.note, d: `메모에 "${eq.note}"라고 적혀 있는데 상태는 정상이에요.` });
+    if (si.diff) out.push({ t: 'DB 치수와 3D 치수가 다름',
+        d: `DB에는 ${sizeText({ w: cm(si.db.w), d: cm(si.db.d), h: cm(si.db.h) })}`
+         + (si.db.h_min != null ? `, 높이 ${cm(si.db.h_min)}~${cm(si.db.h_max)}cm` : '') + '로 적혀 있어요. 위 숫자는 3D와 평면도가 쓰는 값이에요.' });
+    if (si.mislabeled) out.push({ t: '출처 표기 수정 (공식 → 3D 실측)', d: 'DB 출처 칸에는 제조사 공식으로 적혀 있어요. 3D 실측으로 고쳐야 해요.' });
+    if (si.nobasis) out.push({ t: '공식 근거 비어 있음', d: '공식 출처라고 적혀 있지만 근거 칸이 비어 있어요.' });
+    if (si.src === 'tmp') out.push({ t: '실측 필요', d: '분류 기본값이라 실제로 재서 바꿔야 해요.' });
+    if (si.src === 'est') out.push({ t: '근거 확인' });
+    if (si.src === 'none') out.push({ t: '치수 입력 필요' });
+    return out;
+}
+function sizeText(si) { return si.w == null && si.h == null ? '—' : `${si.w ?? '?'} × ${si.d ?? '?'} × ${si.h ?? '?'}cm`; }
+function srcChip(k) { return `<span class="src src-${k}">${SRC_INFO[k].label}</span>`; }
+
+// ───────── 상세 보기 ─────────
+function listDetailHTML(rows) {
+    if (!rows.some(e => e.id === detailId)) { detailId = rows[0].id; detailOpen = false; }
+    let nav = '', last = null;
+    const grouped = listState.sort === 'cat';
+    const cnt = {}; rows.forEach(e => cnt[e.cat] = (cnt[e.cat] || 0) + 1);
+    rows.forEach(eq => {
+        if (grouped && eq.cat !== last) {
+            nav += `<div class="dt-g">${CAT_NAMES[eq.cat] || eq.cat} · ${cnt[eq.cat]}대</div>`; last = eq.cat;
+        }
+        const k = specInfo(eq).src, st = eq.status || '정상';
+        nav += `<button class="dt-it${eq.id === detailId ? ' on' : ''}" data-id="${eq.id}" onclick="pickDetail('${eq.id}')">
+            <i class="src-${k}"></i><span class="dt-tx"><b>${esc(dispName(eq))}</b>
+            <small>${eq.id} · ${SRC_INFO[k].label}</small></span>${st === '정상' ? '' : `<em class="${statClass(st)}">${st}</em>`}</button>`;
+    });
+    return `<div class="dt" id="dt" data-open="${detailOpen ? 1 : ''}">
+        <nav id="dt-nav" aria-label="장비 목록">${nav}</nav>
+        <section id="dt-main">${detailHTML(rows.find(e => e.id === detailId))}</section></div>`;
+}
+function pickDetail(id) {
+    detailId = id; detailOpen = true;
+    const eq = EQUIPMENT.find(e => e.id === id), main = document.getElementById('dt-main');
+    if (!eq || !main) return;
+    main.innerHTML = detailHTML(eq);
+    main.scrollTop = 0;
+    document.getElementById('dt').dataset.open = '1';
+    document.querySelectorAll('.dt-it').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+}
+function closeDetail() {
+    detailOpen = false;
+    if (detailFrom) { setListView(detailFrom); return; }
+    document.getElementById('dt').dataset.open = '';
+}
+function detailToLayout(id) { listSel.clear(); listSel.add(id); selToLayout(); }
+function detailHTML(eq) {
+    const si = specInfo(eq), st = eq.status || '정상', has = si.w != null && si.h != null;
+    const issues = eqIssues(eq, si).filter(x => x.d);
+    const TOP = 330, pct = v => Math.min(100, v / TOP * 100).toFixed(1) + '%';
+    const k = has ? 170 / Math.max(si.w, si.h) : 0;
+    const hasRange = si.min != null && si.max != null;
+    const sets = Object.values(state.sets || {}).filter(s => (s.eqIds || []).includes(eq.id));
+    const kids = eqKids(eq.id), parent = eqOwned(eq) ? EQUIPMENT.find(p => p.id === eq.owner) : null;
+    const dim = (n, v) => `<div><span>${n}</span><b>${v == null ? '—' : v + 'cm'}</b></div>`;
+    const ro = isViewOnly();
+    const field = (lab, key, ph) => `<label><span>${lab}</span><input class="ledit" value="${esc(eq[key] || '')}"
+        placeholder="${ph}" ${ro ? 'disabled' : ''} onchange="setEq('${eq.id}','${key}',this.value)"></label>`;
+    return `<button class="dt-back${detailFrom ? ' show' : ''}" onclick="closeDetail()">‹ ${{ audit: '점검표', card: '카드 보기' }[detailFrom] || '장비 목록'}</button>
+    <div class="card dt-head">
+      <div class="dt-title"><div><h2>${esc(dispName(eq))}</h2>
+        <p>${eq.id} · ${CAT_NAMES[eq.cat] || eq.cat}${eq.sub ? ' · ' + esc(eq.sub) : ''}</p>
+        ${eq.product && eq.product !== dispName(eq) ? `<p>${esc(eq.product)}</p>` : ''}</div>
+        <button class="lstat ${statClass(st)}" onclick="cycleStatus('${eq.id}')" title="눌러서 상태 변경">${st}</button></div>
+      <div class="dt-dims">${dim('가로', si.w)}${dim('깊이', si.d)}${dim('높이', si.h)}</div>
+    </div>
+    <div class="dt-two">
+      <div class="card"><h3>정면에서 본 크기</h3>
+        <div class="dt-fig">${has ? `<div class="dt-box" style="width:${Math.max(6, si.w * k).toFixed(0)}px;height:${Math.max(6, si.h * k).toFixed(0)}px"></div>`
+            : '<span class="dt-no">치수가 없어 그릴 수 없어요</span>'}</div>
+        <p>${has ? `가로 ${si.w}cm, 높이 ${si.h}cm 비율 그대로예요.` : '치수를 넣으면 여기에 크기 상자가 나와요.'}</p></div>
+      <div class="card"><h3>세웠을 때 높이</h3>
+        <div class="dt-ruler">
+          ${[0, 100, 200, 300].map(v => `<small style="bottom:${pct(v)}">${v}${v === 300 ? 'cm' : ''}</small>`).join('')}
+          <div class="dt-man" style="bottom:${pct(170)}"><span>사람 키 170cm</span></div>
+          ${hasRange ? `<div class="dt-band" style="bottom:${pct(si.min)};height:${pct(si.max - si.min)}"></div>` : ''}
+          ${si.def ? `<div class="dt-def" style="bottom:${pct(si.def)}"><span>기본 ${si.def}cm</span></div>` : ''}
+        </div>
+        <p>${hasRange ? `${si.min}cm까지 내리고 ${si.max}cm까지 올릴 수 있어요. 파란 띠가 조절 범위예요.`
+            : si.def ? `높이 조절은 없고, 스탠드나 삼각대에 올려 ${si.def}cm에 두는 걸 기본으로 해요.`
+            : '세워 쓰는 장비가 아니라 높이 정보가 없어요.'}</p></div>
+    </div>
+    <div class="card"><h3>이 숫자는 어디서 왔나요 ${srcChip(si.src)}</h3>
+      <p class="dt-p">${SRC_INFO[si.src].desc}</p>
+      ${si.src === 'none' || si.src === 'tmp' ? '' : `<p>근거: ${esc(si.basis) || '기록 없음'}</p>`}
+      ${issues.map(x => `<p class="dt-warn">${esc(x.d)}</p>`).join('')}</div>
+    <div class="card"><h3>이 장비가 들어간 세트</h3>
+      <div class="dt-tags">${sets.map(s => `<span>${esc(s.name)}</span>`).join('') || '<p>아직 저장된 세트에 들어가 있지 않아요.</p>'}</div>
+      ${parent ? `<p>소속: <button class="dt-link" onclick="pickDetail('${parent.id}')">${esc(dispName(parent))}</button></p>` : ''}
+      ${kids.length ? `<p>딸린 부속: ${kids.map(c => `<button class="dt-link" onclick="pickDetail('${c.id}')">${esc(dispName(c))}</button>`).join(' ')}</p>` : ''}</div>
+    <div class="card"><h3>관리 정보</h3>
+      <div class="dt-form">${field('별칭', 'nick', '현장에서 부르는 이름')}${field('보관위치', 'loc', '선반 A-2 · 케이스 1')}${field('비고', 'note', '메모')}</div>
+      <div class="dt-act"><button class="primary" onclick="detailToLayout('${eq.id}')">지금 씬 배치도에 올리기</button>
+        ${eqIsServer() && isLoggedIn() ? `<button onclick="openEqForm('${eq.id}')">모든 정보 수정</button>
+          <button class="quiet" onclick="retireEquipment('${eq.id}')">목록에서 내리기</button>` : ''}</div>
+      ${eqIsServer() && !isLoggedIn() ? '<p>고치려면 로그인이 필요해요.</p>' : ''}</div>`;
+}
+
+// ───────── 점검표 (관리자용) ─────────
+function setAudit(key, v) { listState[key] = v; renderList(); }
+function openDetail(id) {
+    const from = listState.view;
+    detailId = id; detailOpen = true;
+    setListView('detail', from);
+    scrollDetailNav();
+}
+function scrollDetailNav() {
+    const on = document.querySelector('.dt-it.on');
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'center' });
+}
+function listAuditHTML(rows) {
+    const all = rows.map(eq => { const si = specInfo(eq); return { eq, si, is: eqIssues(eq, si) }; });
+    const n = {}; all.forEach(x => n[x.si.src] = (n[x.si.src] || 0) + 1);
+    const nIssue = all.filter(x => x.is.length).length;
+    const shown = all.filter(x => (!listState.src || x.si.src === listState.src) && (!listState.issue || x.is.length));
+    const chip = (k, lab, c) => `<button class="cat-chip ${listState.src === k ? 'on' : ''}" onclick="setAudit('src','${k}')">${lab} <span class="cn">${c}</span></button>`;
+    const SC = 320;
+    return `<div class="card au-sum">
+        <div class="au-t"><b>장비 ${rows.length}대, 치수 근거는 이렇게 나뉘어요</b></div>
+        <div class="au-bar">${SRC_KEYS.filter(k => n[k]).map(k => `<i class="src-${k}" style="flex:${n[k]}" title="${SRC_INFO[k].label} ${n[k]}"></i>`).join('')}</div>
+        <div class="au-f">${chip('', '전체', rows.length)}${SRC_KEYS.filter(k => n[k]).map(k => chip(k, `<i class="src-${k}"></i>${SRC_INFO[k].label}`, n[k])).join('')}
+          <button class="cat-chip au-only ${listState.issue ? 'on' : ''}" onclick="setAudit('issue',${!listState.issue})">확인할 것만 <span class="cn">${nIssue}</span></button></div>
+      </div>
+      ${shown.length ? `<div class="au-wrap"><table class="au"><thead><tr><th>장비</th><th>분류</th><th>크기 (가로 × 깊이 × 높이)</th><th>높이 범위</th><th>측정 근거</th><th>확인할 점</th></tr></thead><tbody>
+      ${shown.map(({ eq, si, is }) => `<tr onclick="openDetail('${eq.id}')">
+        <td><b>${esc(dispName(eq))}</b><small>${eq.id}${eq.sub ? ' · ' + esc(eq.sub) : ''}</small></td>
+        <td>${CAT_NAMES[eq.cat] || eq.cat}</td><td class="num">${sizeText(si)}</td>
+        <td class="num">${si.min != null ? `${si.min}~${si.max}cm <small>기본 ${si.def}cm</small>
+            <span class="au-r"><i style="left:${si.min / SC * 100}%;width:${(si.max - si.min) / SC * 100}%"></i></span>`
+            : si.def ? `고정 · ${si.def}cm에 설치` : '—'}</td>
+        <td>${srcChip(si.src)}</td>
+        <td class="au-i">${is.map(x => esc(x.t)).join('<br>') || '<span>없음</span>'}</td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="lempty"><b>조건에 맞는 장비가 없어요</b>필터를 하나 풀어 보세요.</div>`}`;
+}
 
 // ===================== 초기 렌더 =====================
 // 저장된 스냅 설정 복원
@@ -9826,6 +10182,7 @@ if (state.palHidden) {
     document.getElementById('panel-tab').textContent = '›';
 } else document.getElementById('panel-tab').textContent = '‹';
 if (state.rigView) rigView = state.rigView;
+if (state.listView) listState.view = state.listView;
 syncRigView();
 if (state.palOpen) state.palOpen.forEach(c => palOpen.add(c));
 renderSceneSelect();
