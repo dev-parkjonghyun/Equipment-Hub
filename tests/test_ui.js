@@ -65,7 +65,7 @@ console.log('=== 6. 씬 패널 ===');
 A.openPane('scenes');
 h=H.store['scene-body'].innerHTML;
 t('현재 씬 표시', h.includes('plist-item on'));
-t('배치/평면 개수', h.includes('배치 4'), h.match(/배치 \d+/)||'');
+t('씬마다 장비 개수', h.includes('장비 4'), h.match(/장비 \d+/)||'');
 t('씬 관리 버튼', h.includes('새 씬')&&h.includes('씬 삭제'));
 t('저장 위치 안내(JSON 버튼 숨김)', (h.includes('서버에 저장')||h.includes('이 브라우저에만')) && !h.includes('파일로 저장') && !h.includes('파일 불러오기'));
 

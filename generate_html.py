@@ -919,10 +919,328 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
   .mbox.wide{width:min(760px,94vw)}
   .ph-wrap{grid-template-columns:1fr !important}
 }
+
+/* ═══════════════════════════════════════════════════
+   2026-12 화면 개편: '작업대형' (씬 편집 + 출고 체크)
+   위쪽 규칙을 덮어쓰는 한 덩어리로 둔다. 되돌리거나 고칠 때 여기만 보면 된다.
+   틀: [상단 바] / [왼쪽 탭 패널 | 작업 화면 | 묶음 상세]
+   ═══════════════════════════════════════════════════ */
+:root{
+  --bg-0:#0F1115; --bg-1:#14171D; --bg-2:#1A1E25; --bg-3:#1C2028; --bg-4:#232833;
+  --line:#232833; --line-2:#2C323D;
+  --tx-0:#E8EAEE; --tx-1:#C4CAD4; --tx-2:#9AA2AF; --tx-3:#838C9A;
+  --acc:#6B9BFF; --acc-dim:#3566E8; --acc-soft:rgba(107,155,255,.14); --blue:#3566E8;
+  --ok:#4CB782; --ok-bg:#1F3B2C; --ok-tx:#8FD9AE;
+  --r-s:8px; --r-m:8px; --r-l:12px; --side-w:300px;
+}
+body{font-family:"IBM Plex Sans KR","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",
+  "Segoe UI","Noto Sans KR",sans-serif}
+button{background:var(--bg-3);box-shadow:none;color:var(--tx-0);border-color:var(--line-2)}
+button:hover{background:var(--bg-4);border-color:#3A4250}
+button.primary{background:var(--blue);border-color:var(--blue);box-shadow:none}
+button.primary:hover{background:#4675F0;border-color:#4675F0}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+
+/* ── 틀 ── */
+#app{position:relative}
+#app,#app.pal-hidden{grid-template-columns:var(--side-w) minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
+#app.pal-hidden,#app[data-mode=list]{grid-template-columns:0 minmax(0,1fr) auto}
+#topbar{grid-column:1 / -1;grid-row:1;display:grid;align-items:center;gap:12px;
+  grid-template-columns:minmax(0,1fr) var(--dock-w,430px) minmax(0,1fr);min-height:54px;
+  padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));
+  background:var(--bg-1);border-bottom:1px solid var(--line);position:relative;z-index:150}
+.tb-l,.tb-r{display:flex;align-items:center;gap:8px;min-width:0}
+.tb-r{grid-column:3;justify-content:flex-end}
+#topbar button{min-height:36px;font-size:13px;padding:0 12px;border-radius:8px;
+  background:var(--bg-3);border:1px solid var(--line-2);color:var(--tx-0)}
+#topbar button:hover{border-color:#3A4250;background:var(--bg-4)}
+#topbar #nav-ham{display:none}
+#topbar #brand{background:transparent;border-color:transparent;font-size:15px;font-weight:700;padding:0 6px;margin-left:-6px;flex:none}
+#topbar #scene-btn{display:flex;align-items:center;gap:7px;min-width:0;font-weight:600;font-size:14px}
+#scene-btn i{font-style:normal;font-size:11px;color:var(--tx-2)}
+#scene-chip{background:transparent;border:none;padding:0;font-size:inherit;color:inherit;max-width:260px;
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scene-chip .sc-k{display:none}
+#save-state{font-size:12px;color:var(--ok-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#save-state[data-k=local],#save-state[data-k=saving]{color:var(--tx-2)}
+#save-state[data-k=failed]{color:var(--warn)}
+#topbar #refresh-btn{font-size:16px}
+#topbar #share-btn.on{color:var(--acc);border-color:var(--acc-dim);background:var(--acc-soft)}
+.dropdown.right .dropdown-menu{left:auto;right:0}
+#topbar .dropdown-menu button{display:block;min-height:38px;border:none;background:transparent;font-size:13px}
+#topbar .dropdown-menu button:hover{background:var(--bg-4)}
+#topbar .dropdown-menu .danger-item{color:var(--danger)}
+#topbar .dropdown-menu .phone-item{display:none}
+#topbar:has(.dropdown.open){z-index:152}
+
+/* 가운데 보기 탭 (예전 하단 도크) */
+#mode-dock{position:relative;left:auto;bottom:auto;grid-column:1 / -1;grid-row:1;justify-self:center;align-self:end;
+  margin-bottom:8px;height:38px;z-index:151;gap:2px;padding:2px;background:var(--bg-3);
+  border:1px solid var(--line-2);border-radius:9px;box-shadow:none;overflow:visible}
+#mode-dock .md,#app.pal-hidden #mode-dock .md,.ck-tab{width:auto;min-width:0;padding:0 16px;height:100%;
+  font-size:14px;font-weight:500;letter-spacing:-.01em;border:none;border-radius:7px;background:transparent;color:var(--tx-1);
+  display:flex;align-items:center;justify-content:center;gap:5px}
+#mode-dock .md:hover,.ck-tab:hover{background:var(--bg-4);color:var(--tx-0)}
+.ck-tab{order:9;color:var(--ok-tx)}
+.ck-tab b{font-weight:600;font-variant-numeric:tabular-nums}
+.md.on::after{display:none}
+#app #mode-dock .md.on,#app #mode-dock .ck-tab.on{background:var(--blue);color:#fff}
+#app[data-check="1"] #mode-dock .md.on{background:transparent;color:var(--tx-1)}
+
+/* ── 왼쪽: 탭 + 패널 ── */
+#side{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0;min-width:0;
+  background:var(--bg-1);border-right:1px solid var(--line)}
+#app.pal-hidden #side,#app[data-mode=list] #side{display:none}
+#side #rail{display:block;padding:12px 14px 0;background:transparent;border:none;overflow:visible;flex:none}
+#side #rail-cats{display:none}
+#side .rail-grp.top{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:0;padding:0;margin:0;border:none}
+#side .rail-sep{display:none}
+#side .rail-btn{flex-direction:row;justify-content:center;min-height:36px;padding:0 4px;gap:6px;border-radius:0;
+  font-size:13.5px;font-weight:500;color:var(--tx-1);background:var(--bg-3)}
+#side .rail-btn svg{display:none}
+#side .rail-btn:hover{color:var(--tx-0);background:var(--bg-4)}
+#side .rail-btn.on{background:var(--blue);color:#fff;border-radius:7px}
+#side .rail-btn[data-p=scenes]{border-radius:9px 0 0 9px}
+#side .rail-btn[data-p=rig]{border-radius:0 9px 9px 0}
+#side .rail-btn.on[data-p]{border-radius:7px}
+#side #mode-list{grid-column:1 / -1;justify-content:flex-start;padding:0 10px;margin-bottom:10px;border-radius:8px;
+  background:transparent;border:1px solid var(--line-2);color:var(--tx-1);font-size:13px}
+#side #mode-list svg{display:block;width:16px;height:16px;color:var(--tx-2)}
+#side #panel{flex:1;min-height:0;width:auto;background:transparent;border:none}
+.pane-head{padding:14px 14px 10px}
+.pane-head h1{display:none}
+#pane-sets .pane-head,#pane-rig .pane-head{padding-bottom:4px}
+.pane-sub{font-size:12px}
+#pane-scenes .pane-head{padding:7px}
+.pane-body{padding:0 14px 20px}
+#palette-list,#sets-list{padding:0 14px 20px}
+#search,#scene-q{width:100%;min-height:38px;padding:0 12px;font-size:14px;background:var(--bg-0);border:1px solid var(--line-2);color:var(--tx-0);border-radius:8px}
+.scene-top{display:flex;gap:8px;position:sticky;top:0;background:var(--bg-1);padding:5px 0 6px;z-index:2}
+.scene-top input{flex:1;min-width:0}
+.scene-top button{min-height:38px;font-size:13px}
+.pane-sec{font-size:12px;font-weight:600;color:var(--tx-2);letter-spacing:0;text-transform:none;margin:14px 2px 5px}
+.plist-item{background:transparent;border:1px solid transparent;border-radius:8px;padding:8px 10px;margin:2px 0;min-height:44px}
+.plist-item:hover{background:var(--bg-2);border-color:transparent}
+.plist-item.on{background:#243049;border-color:transparent}
+.plist-item .pi-t{font-size:14px;font-weight:500}
+.plist-item .pi-s{font-size:12px;color:var(--tx-2)}
+.plist-item.on .pi-s,.plist-item.on .pi-n{color:#C9D5EE}
+.pi-n{font-size:12px;color:var(--tx-2);flex:none;font-variant-numeric:tabular-nums}
+.pane-btns button{font-size:12.5px;min-height:36px}
+.slot-help{font-size:12px}
+.cat-group{margin-bottom:6px}
+.cat-header{padding:0 10px;min-height:42px;border-radius:8px;background:var(--bg-2);font-size:14px;font-weight:500;color:var(--tx-0)}
+.cat-header:hover{background:var(--bg-4);color:var(--tx-0)}
+.cat-header .cicon.hd{width:17px;height:17px;margin-right:10px;color:var(--cat-color)}
+.cat-header .count{font-size:13px;color:var(--tx-2);background:transparent;padding:0}
+.cat-items{padding:4px 0 6px}
+.eq-card{background:transparent;border:1px solid var(--line);border-left:3px solid var(--cat-color,#6b7684);padding:7px 10px;margin:4px 0}
+.eq-card .name{font-size:13px;font-weight:500}
+.eq-card .id,.b-id,.kid-id,.kp-id,.cl-id{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.eq-card .id{font-size:11px;font-weight:500;letter-spacing:0}
+.set-head{background:var(--bg-2)}
+.set-title{font-size:14px}.set-count{font-size:12px}
+.set-item{font-size:12px}
+#panel-tab{left:var(--side-w);width:20px;height:54px;border:1px solid var(--line-2);border-left:none;color:var(--tx-2);
+  background:var(--bg-1);border-radius:0 8px 8px 0;box-shadow:none;z-index:60}
+#app.pal-hidden #panel-tab{left:0}
+#app[data-mode=list] #panel-tab{display:none}
+
+/* ── 가운데: 작업 화면 ── */
+#main{grid-column:2;grid-row:2;min-height:0}
+#toolbar{padding:9px 14px;background:var(--bg-0);gap:8px}
+#toolbar button{min-height:34px;font-size:13px;padding:0 12px}
+#toolbar .dropdown-menu button{min-height:32px;font-size:12.5px;padding:0 10px}
+#toolbar input,#toolbar select{min-height:34px}
+.tgrp{font-size:12px;color:var(--tx-2)}
+#layout-tools{gap:8px}
+.seg{border-radius:9px;background:var(--bg-3);border-color:var(--line-2)}
+#toolbar .seg button{min-height:28px;border-radius:7px;font-size:12.5px;padding:0 11px}
+.seg button.on{background:var(--blue);color:#fff}
+#status{padding:6px 14px;font-size:13px}
+#status-info{color:var(--tx-1)}
+#keys-btn{min-height:28px;font-size:12px;padding:0 10px;margin-left:auto}
+#canvas-wrap{background-image:radial-gradient(#242A35 1px,transparent 1px);background-size:22px 22px}
+#list-wrap{flex:1;min-height:0;height:auto}
+
+/* 묶음 카드: 저장된 배치가 겹치지 않게 예전 카드보다 크게 만들지 않는다 */
+.block{background:#171A21;border-color:var(--line-2);border-left:4px solid var(--cat-color,#6b7684);border-radius:12px;box-shadow:none}
+.block:hover{border-color:#3A4250;border-left-color:var(--cat-color);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.block.selected{outline:2px solid var(--acc);outline-offset:0;box-shadow:none}
+.rig-head{padding:7px 12px;gap:9px}
+.block .btxt{flex:1;gap:0}
+.block .b-name{font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.block .b-id{font-size:11px;font-weight:500;letter-spacing:0;line-height:1.35}
+.rig-cnt{color:var(--tx-1);background:var(--bg-4)}
+.kit-tag{font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:#2A2F3A;color:var(--tx-1);
+  white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.kit-tag.full{background:var(--ok-bg);color:var(--ok-tx)}
+.kit-dot{width:17px;height:17px;border-radius:50%;border:1.5px solid #46505F;flex:none;font-size:10.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.kit-dot.full{background:var(--ok-bg);border-color:var(--ok-bg);color:var(--ok-tx)}
+.rig-kids{border-top:1px solid #262B35;padding:4px 6px 6px}
+.rig-kid{background:transparent;border-left:none;border-radius:6px;margin:1px 0;padding:4px 6px;font-size:12.5px;gap:8px}
+.rig-kid:hover{background:var(--bg-4)}
+.rig-kid.warn{background:rgba(255,180,84,.08);border-left:none}
+.kid-nm{color:var(--tx-0)}
+.kid-id{font-size:11px;font-weight:500}
+.rig-toggle{border-top:1px solid #262B35;font-size:11.5px;color:var(--tx-2)}
+
+/* ── 오른쪽: 묶음 상세 ── */
+#kit-panel{grid-column:3;grid-row:2;display:none;width:300px;background:var(--bg-1);border-left:1px solid var(--line);
+  padding:16px 18px 20px;overflow-y:auto;flex-direction:column;gap:10px;min-height:0;position:relative}
+#app[data-mode=layout] #kit-panel,#app[data-check="1"] #kit-panel{display:flex}
+#app[data-kit=closed] #kit-panel{width:22px;padding:0;border:none;background:var(--bg-0)}
+.kp-open{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;height:54px;padding:0;
+  border-radius:8px 0 0 8px;border-right:none;color:var(--tx-2);background:var(--bg-1)}
+.kp-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--tx-2)}
+.kp-x{border:none;background:transparent;font-size:18px;line-height:1;padding:2px 8px;color:var(--tx-2);margin-right:-8px}
+.kp-empty{font-size:13px;line-height:1.65;color:var(--tx-2)}
+.kp-name{font-size:20px;font-weight:700;line-height:1.3;color:var(--tx-0)}
+.kp-id{font-size:12px;color:var(--tx-2);margin-top:-8px}
+.kp-sum{font-size:13px;color:var(--tx-1);line-height:1.5}
+.kp-list{display:flex;flex-direction:column;gap:6px}
+.kp-row{display:flex;align-items:center;gap:8px;background:var(--bg-2);border-radius:8px;padding:8px 10px}
+.kp-row i{width:8px;height:8px;border-radius:4px;background:var(--cat-color,#8fa0b0);flex:none}
+.kp-nm{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.kp-cat{font-size:12px;color:var(--tx-2);flex:none}
+.kp-row.done .kp-nm{color:var(--tx-2)}
+.kp-btn{min-height:42px;font-size:13px;font-weight:600;white-space:normal}
+.kp-check{border-top:1px solid #262B35;padding-top:14px;margin-top:2px;display:flex;flex-direction:column;gap:7px;font-size:14px;align-items:flex-start}
+.kp-k{font-size:12px;font-weight:600;color:var(--tx-2)}
+
+/* ── 출고 체크 탭 ── */
+#checklist-view{position:relative;inset:auto;grid-column:2;grid-row:2;z-index:70;min-height:0;min-width:0;background:var(--bg-0)}
+#cl-bar{margin:18px 20px 4px;padding:14px 18px;gap:12px 18px;background:#171A21;border:1px solid var(--line-2);border-radius:12px}
+#cl-title{flex:none;min-width:0}
+.cl-k{font-size:12px;color:var(--tx-2)}
+#cl-prog{font-size:17px;font-weight:600;color:var(--tx-0);margin-top:1px;font-variant-numeric:tabular-nums}
+#cl-prog b{font-size:24px;font-weight:700;color:var(--tx-0)}
+#cl-mid{flex:1 1 200px;display:flex;flex-direction:column;gap:6px;min-width:140px}
+#cl-progbar{height:10px;border-radius:5px;background:#262B35;overflow:hidden}
+#cl-progfill{background:var(--ok)}
+#cl-left{font-size:13px;color:var(--tx-1)}
+#cl-actions{gap:8px}
+#cl-actions button{min-height:36px;padding:0 12px;font-size:13px}
+#cl-actions .seg button{min-height:30px;padding:0 11px;font-size:12.5px}
+#cl-onlyleft{min-height:36px;padding:0 12px;border-radius:8px;background:var(--bg-3)}
+#cl-onlyleft input{width:16px;height:16px;accent-color:var(--ok)}
+#cl-body{max-width:none;padding:10px 20px 40px}
+.cl-cat{margin:0 0 14px;background:#171A21;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+.cl-cat.sel{border-color:var(--acc)}
+.cl-cat-h{position:static;background:transparent;padding:10px 14px;gap:10px;border-bottom:1px solid #262B35;color:var(--tx-0);letter-spacing:0}
+.cl-cat-h[onclick]{cursor:pointer}
+.cl-cat-h i{width:4px;height:22px;border-radius:2px;background:var(--cat-color,#8fa0b0);flex:none}
+.cl-cat-nm{flex:1;min-width:0;font-size:15px;font-weight:700}
+.cl-row{min-height:44px;margin:0;padding:7px 14px;gap:12px;background:transparent;border:none;border-radius:0}
+.cl-row:hover{background:var(--bg-3)}
+.cl-box{width:20px;height:20px;border-radius:5px;border:1.5px solid #5A6474;font-size:13px;background:transparent}
+.cl-row.done .cl-box{color:#0F1115}
+.cl-name{flex:1;min-width:0;font-size:14px;font-weight:500}
+.cl-row.done .cl-name{color:#8A92A0}
+.cl-cat-t{font-size:12px;color:var(--tx-2);flex:none}
+.cl-id{font-size:12px;color:var(--tx-2);width:88px;text-align:right;margin:0;flex:none}
+.cl-part-tag{background:var(--bg-4);font-weight:500;font-size:11px}
+.cl-row.done .cl-part-tag{text-decoration:none}
+
+/* ── 보기 전용(공유 링크): 예전처럼 캔버스 + 아래 보기 탭만 ── */
+#app.view-only{grid-template-columns:0 minmax(0,1fr) 0;grid-template-rows:minmax(0,1fr)}
+#app.view-only #topbar,#app.view-only #side,#app.view-only #kit-panel,#app.view-only #mode-check{display:none}
+#app.view-only #main{grid-row:1}
+#app.view-only #mode-dock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;height:44px}
+
+/* ── 아이패드 세로·작은 창: 보기 탭을 둘째 줄로, 묶음 상세는 겹쳐서 ── */
+@media (max-width:1240px){
+  #save-state{display:none}
+  #kit-panel{position:absolute;right:0;top:0;bottom:0;z-index:80;box-shadow:-8px 0 24px rgba(0,0,0,.35);grid-column:2 / -1;justify-self:end;height:100%}
+  #app[data-kit=empty] #kit-panel{display:none}
+  #app[data-kit=closed] #kit-panel{box-shadow:none;background:transparent}
+}
+@media (max-width:1040px){
+  #topbar{grid-template-columns:minmax(0,1fr) auto;padding-bottom:54px}
+  .tb-r{grid-column:2}
+  :root{--side-w:270px}
+}
+
+/* ── 스마트폰: 왼쪽은 서랍, 보기 탭은 화면 아래 ── */
+@media (max-width:720px){
+  #app,#app.pal-hidden,#app[data-mode=list]{grid-template-columns:minmax(0,1fr);
+    padding-bottom:calc(var(--dock-h) + env(safe-area-inset-bottom))}
+  #app.view-only{grid-template-columns:minmax(0,1fr)}
+  #topbar{padding-bottom:8px;padding-left:10px;padding-right:10px;gap:8px}
+  #topbar button{min-height:40px}
+  #topbar #nav-ham{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;width:40px}
+  #topbar #brand{display:none}
+  #topbar #share-btn,#topbar #refresh-btn{display:none}
+  #topbar #auth-chip{max-width:84px;overflow:hidden;padding:0 9px}
+  #topbar .dropdown-menu .phone-item{display:block}
+  #topbar .dropdown-menu button{min-height:44px;font-size:15px}
+  .tb-l{flex:1}.tb-r{gap:6px}
+  #side,#app.pal-hidden #side,#app[data-mode=list] #side{display:flex;position:fixed;left:0;top:0;bottom:0;height:auto;
+    width:min(330px,88vw);z-index:200;transform:translateX(-102%);transition:transform .22s ease;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  #app.nav-open #side{transform:none}
+  #side #rail,#side #panel,#app.pal-hidden #side #panel,#app.nav-open #side #rail,#app.nav-open #side #panel{
+    position:static;transform:none;height:auto;width:auto;visibility:visible;transition:none}
+  #side #rail{padding:12px 14px 0}
+  #side .rail-btn{min-height:42px;padding:0 4px}
+  #main,#checklist-view{grid-column:1}
+  #mode-dock{position:fixed;left:0;right:0;bottom:0;margin:0;padding:0 0 env(safe-area-inset-bottom);
+    height:calc(var(--dock-h) + env(safe-area-inset-bottom));border-radius:0;border-width:1px 0 0;background:var(--bg-1);gap:0}
+  #mode-dock .md,#app.pal-hidden #mode-dock .md,.ck-tab{flex:1;padding:0 2px !important;font-size:13px;border-radius:0}
+  #app #mode-dock .md.on,#app #mode-dock .ck-tab.on{background:var(--acc-soft);color:var(--acc)}
+  #app[data-check="1"] #mode-dock .md.on{background:transparent;color:var(--tx-1)}
+  #app.view-only #mode-dock{left:0;bottom:0;height:calc(var(--dock-h) + env(safe-area-inset-bottom))}
+  #kit-panel,#app[data-mode=layout] #kit-panel,#app[data-check="1"] #kit-panel{display:none}
+  #toolbar{padding:7px 10px}
+  #cl-bar{margin:10px 10px 2px;padding:12px 14px}
+  #cl-actions{width:100%}
+  #cl-actions button{min-height:40px}
+  #cl-body{padding:8px 10px 24px}
+  .cl-row{min-height:50px;padding:8px 12px}
+  .cl-box{width:24px;height:24px;font-size:15px}
+  .cl-name{font-size:15px}
+  .cl-cat-t{display:none}
+  .cl-id{width:auto;font-size:11px}
+  .cl-part-tag{display:none}
+  #status{padding:5px 12px;font-size:12px;flex-wrap:nowrap}
+  #status-info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #floor-stats:empty{display:none}
+}
 </style>
 </head>
 <body>
 <div id="app">
+    <!-- 상단 바: 브랜드 · 씬 · 저장 상태 | (가운데 #mode-dock 이 얹힌다) | 계정 · 공유 · 더보기 -->
+    <header id="topbar">
+      <div class="tb-l">
+        <button id="nav-ham" onclick="toggleNav()" title="메뉴" aria-label="메뉴">☰</button>
+        <button id="brand" onclick="switchMode('list')" title="장비 리스트로 가기">전장비</button>
+        <button id="scene-btn" onclick="openScenePicker()" title="씬 목록 열기"><span id="scene-chip"></span><i>▾</i></button>
+        <span id="save-state" aria-live="polite"></span>
+      </div>
+      <div class="tb-r">
+        <button id="refresh-btn" onclick="refreshFromServer()"
+                title="서버에서 최신 장비·배치를 다시 불러옵니다" aria-label="새로고침"><span>↻</span></button>
+        <button id="auth-chip" style="display:none"></button>
+        <button id="share-btn" onclick="shareCurrentScene()"
+                title="이 배치를 보기 전용 링크로 공유합니다 (씬당 1개, 수정 자동 반영)">🔗 공유</button>
+        <div class="dropdown right" id="more-dd">
+          <button id="more-btn" onclick="toggleMoreMenu(event)" title="더 보기" aria-label="더 보기">⋯</button>
+          <div class="dropdown-menu">
+            <button class="phone-item" onclick="shareCurrentScene()">🔗 공유 링크</button>
+            <button class="phone-item" onclick="refreshFromServer()">↻ 새로고침</button>
+            <button onclick="renameScene()">씬 이름 바꾸기</button>
+            <button onclick="newScene()">새 씬 만들기</button>
+            <button onclick="openKeys()">단축키 보기</button>
+            <div class="sep"></div>
+            <button class="danger-item" onclick="clearScene()">이 씬 비우기 (초기화)</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="side">
     <aside id="rail">
       <div class="rail-grp top">
         <button class="rail-btn mode" id="mode-list" onclick="switchMode('list')" title="장비 목록">
@@ -932,20 +1250,22 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
             <circle cx="4.4" cy="6.2" r="1.3" fill="currentColor" stroke="none"/>
             <circle cx="4.4" cy="12" r="1.3" fill="currentColor" stroke="none"/>
             <circle cx="4.4" cy="17.8" r="1.3" fill="currentColor" stroke="none"/></svg>
-          <span>목록</span></button>
+          <span>장비 리스트</span></button>
         <div class="rail-sep"></div>
-        <button class="rail-btn tool" data-p="scenes" onclick="openPane('scenes')" title="씬 관리">
+        <button class="rail-btn tool" data-p="scenes" onclick="sideTab('scenes')" title="씬 관리">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2.8l9.2 4.6L12 12 2.8 7.4z"/><path d="M2.8 12.2L12 16.8l9.2-4.6"/>
             <path d="M2.8 16.8L12 21.4l9.2-4.6"/></svg>
           <span>씬</span></button>
-        <button class="rail-btn tool" data-p="sets" onclick="openPane('sets')" title="세트">
+        <button class="rail-btn equip" id="tab-equip" onclick="sideTab('equip')" title="장비를 끌어다 배치">
+          <span>장비 추가</span></button>
+        <button class="rail-btn tool" data-p="sets" onclick="sideTab('sets')" title="세트">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round">
             <rect x="2.6" y="4.5" width="18.8" height="15" rx="2"/><path d="M2.6 9.4h18.8M9 9.4v10.1"/></svg>
           <span>세트</span></button>
-        <button class="rail-btn tool" data-p="rig" onclick="openPane('rig')" title="조립">
+        <button class="rail-btn tool" data-p="rig" onclick="sideTab('rig')" title="조립">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="5" r="2.6"/><circle cx="5.4" cy="18.6" r="2.6"/><circle cx="18.6" cy="18.6" r="2.6"/>
@@ -976,6 +1296,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
         <div class="pane-body" id="scene-body"></div>
       </div>
     </aside>
+    </div>
     <button id="panel-tab" onclick="togglePalette()" title="패널 접기/펴기">›</button>
     <div id="nav-scrim" onclick="closeNav()"></div>
 
@@ -1074,24 +1395,32 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
       </div>
     </div>
 
-    <!-- 차량 적재 체크리스트 (전체 화면 오버레이) -->
+    <!-- 출고 체크 (배치도와 같은 씬 데이터를 짐 목록으로 보여주는 탭) -->
     <div id="checklist-view" style="display:none">
       <div id="cl-bar">
         <div id="cl-title">
-          <div id="cl-scene">차량 체크리스트</div>
-          <div id="cl-prog">실음 0 / 0</div>
+          <div class="cl-k">챙긴 장비</div>
+          <div id="cl-prog">챙김 0 / 0</div>
+        </div>
+        <div id="cl-mid">
+          <div id="cl-progbar"><div id="cl-progfill"></div></div>
+          <div id="cl-left"></div>
         </div>
         <div id="cl-actions">
-          <label id="cl-onlyleft"><input type="checkbox" id="cl-only" onchange="renderChecklist()"> 안 실은 것만</label>
+          <span class="seg" id="cl-group">
+            <button data-g="kit" onclick="setCheckGroup('kit')">묶음별</button>
+            <button data-g="cat" onclick="setCheckGroup('cat')">분류별</button>
+          </span>
+          <label id="cl-onlyleft"><input type="checkbox" id="cl-only" onchange="renderChecklist()"> 안 챙긴 것만</label>
+          <button onclick="checkAllItems()">전부 챙김으로</button>
           <button onclick="resetChecklist()">전체 해제</button>
-          <button class="primary" onclick="closeChecklist()">닫기</button>
         </div>
       </div>
-      <div id="cl-progbar"><div id="cl-progfill"></div></div>
       <div id="cl-body"></div>
     </div>
 
     <div id="mode-dock">
+      <button id="mode-check" class="ck-tab" onclick="openChecklist()">출고 체크 <b id="ck-count"></b></button>
       <button id="mode-layout" class="md" onclick="switchMode('layout')">배치도</button>
       <button id="mode-floor" class="md" onclick="switchMode('floor')">평면도</button>
       <button id="mode-3d" class="md" onclick="switchMode('three')">3D</button>
@@ -1099,15 +1428,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
 
     <main id="main">
         <div id="toolbar">
-            <button id="nav-ham" onclick="toggleNav()" title="메뉴" aria-label="메뉴">☰</button>
             <select id="scene-select" style="display:none"></select>
-            <span id="scene-chip"></span>
-            <button id="auth-chip" style="display:none"></button>
-            <button id="refresh-btn" onclick="refreshFromServer()"
-                    title="서버에서 최신 장비·배치를 다시 불러옵니다" aria-label="새로고침"><span>🔄</span></button>
-            <button id="share-btn" onclick="shareCurrentScene()"
-                    title="이 배치를 보기 전용 링크로 공유합니다 (씬당 1개, 수정 자동 반영)">🔗 공유</button>
-            <div class="divider"></div>
             <span id="list-tools">
                 <input id="lq" type="search" placeholder="이름 · 자산번호 · 별칭 검색"
                        oninput="listState.q=this.value;renderList()" style="width:190px">
@@ -1151,18 +1472,20 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                 <button onclick="exportChangesCSV()" title="앱에서 고친 항목만 — 엑셀 마스터에 안전하게 반영">📋 고친 것만</button>
             </span>
             <span id="layout-tools">
+            <span class="tgrp">묶음</span>
+            <button onclick="createGroup()" title="고른 블록 2개 이상을 한 구역으로 묶습니다">묶기</button>
+            <button onclick="ungroup()" title="고른 블록이 들어 있는 구역을 풉니다">풀기</button>
+            <button onclick="saveAsSet()" title="고른 블록을 세트로 저장합니다">세트로 저장</button>
+            <div class="divider"></div>
+            <span class="tgrp">보기</span>
             <span class="seg" id="rig-view">
-                <button data-v="nest" class="on" onclick="setRigView('nest')">중첩</button>
-                <button data-v="link" onclick="setRigView('link')">선 연결</button>
-                <button data-v="fold" onclick="setRigView('fold')">접기</button>
+                <button data-v="nest" class="on" onclick="setRigView('nest')" title="부품을 카드 안에 펼쳐 보기">펼침</button>
+                <button data-v="link" onclick="setRigView('link')" title="부품을 따로 놓고 선으로 잇기">연결선</button>
+                <button data-v="fold" onclick="setRigView('fold')" title="카드마다 접고 펼치기">접기</button>
             </span>
             <div class="divider"></div>
-            <button class="primary" onclick="createGroup()">📦 그룹 만들기</button>
-            <button onclick="ungroup()">그룹 해제</button>
-            <button onclick="saveAsSet()">⭐ 세트로 저장</button>
-            <div class="divider"></div>
             <div class="dropdown" id="align-dd">
-                <button onclick="toggleAlignMenu(event)">⇹ 정렬 ▾</button>
+                <button onclick="toggleAlignMenu(event)">자동 정렬 ▾</button>
                 <div class="dropdown-menu">
                     <div class="mlabel">그룹 안 정렬</div>
                     <button onclick="sortWithinGroups()">🗂 그룹 안 카테고리 정렬</button>
@@ -1186,9 +1509,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                     <button onclick="gridifySelection()">▦ 선택 항목 격자 배열</button>
                 </div>
             </div>
-            <button id="snap-btn" onclick="toggleSnap()">⊞ 스냅 OFF</button>
-            <div class="divider"></div>
-            <button onclick="clearScene()">🗑 초기화</button>
+            <button id="snap-btn" onclick="toggleSnap()">격자 맞춤 끔</button>
             </span>
             <span id="floor-tools" style="display:none">
                 <button class="mobile-only lockbtn on" onclick="toggleMoveLock()"
@@ -1397,9 +1718,20 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
         <div id="status">
             <span id="status-info">준비</span>
             <span id="floor-stats"></span>
-            <span class="hint">Space+드래그=화면 이동 · 빈 곳 드래그=범위 선택 · 블록을 다른 블록 위로=결합 · Del=삭제</span>
+            <button id="keys-btn" onclick="openKeys()">단축키 보기</button>
         </div>
     </main>
+
+    <!-- 고른 묶음 상세 -->
+    <aside id="kit-panel" aria-label="고른 묶음"></aside>
+
+    <div id="keys-modal" class="modal" onclick="if(event.target===this)closeKeys()">
+      <div class="mbox">
+        <div class="mhead">단축키와 조작법</div>
+        <div id="keys-body"></div>
+        <div class="mbtns"><button class="primary" onclick="closeKeys()">닫기</button></div>
+      </div>
+    </div>
 </div>
 
 <script>/*__THREEJS__*/</script>
@@ -1474,11 +1806,12 @@ function saveState() {
     }
     // 로그인했으면 서버(스튜디오 공용 작업공간)에도 저장 — 다른 기기에서 이어서 작업
     if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+        setSaveState('saving');
         scheduleWorkspaceSync();
         // 현재 씬에 공유 링크가 있으면 그 링크도 최신 배치로 자동 갱신
         const cur = currentScene();
         if (cur && cur.shareId) scheduleShareSync(state.currentScene);
-    }
+    } else setSaveState('local');
 }
 // 현재 모드에서 이미 배치된 장비 id 집합
 function placedEqSet() {
@@ -1751,6 +2084,12 @@ const CAT_COLORS = {
     CAB: '#49bdb0', ACC: '#a89076', ETC: '#8fa0b0'
 };
 
+const palOpen = new Set();          // '장비 추가' 탭에서 펼쳐 둔 분류
+function togglePalCat(c) {
+    palOpen.has(c) ? palOpen.delete(c) : palOpen.add(c);
+    state.palOpen = [...palOpen];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}   // 화면 상태라 서버엔 안 올린다
+}
 function renderPalette() {
     const list = document.getElementById('palette-list');
     const search = document.getElementById('search').value.trim().toLowerCase();
@@ -1771,9 +2110,11 @@ function renderPalette() {
     for (const cat of CAT_ORDER) {
         if (!byCategory[cat]) continue;
         const items = byCategory[cat];
-        html += `<div class="cat-group open cat-${cat}" data-cat="${cat}">
+        // 전체 보기에서는 분류를 접어 두고, 검색하거나 한 분류만 볼 때는 펼친다
+        const open = search || activeCat !== 'ALL' || palOpen.has(cat);
+        html += `<div class="cat-group ${open ? 'open' : ''} cat-${cat}" data-cat="${cat}">
             <div class="cat-header" style="${activeCat !== 'ALL' ? 'display:none' : ''}"
-                 onclick="this.parentElement.classList.toggle('open')">
+                 onclick="this.parentElement.classList.toggle('open');togglePalCat('${cat}')">
                 <span class="chead">${iconSvg(cat, 'cicon hd')}${CAT_NAMES[cat]}</span>
                 <span class="count">${items.length}</span>
             </div>
@@ -1784,9 +2125,9 @@ function renderPalette() {
             html += `<div class="eq-card cat-${eq.cat} ${placed}" draggable="true" data-eq="${eq.id}">
                 ${iconSvgFor(eq)}
                 <div class="txt">
-                    <div class="id">${eq.id}</div>
                     <div class="name">${esc(eq.product || eq.sub)}</div>
                     ${nick}
+                    <div class="id">${eq.id}</div>
                 </div>
             </div>`;
         }
@@ -2012,6 +2353,7 @@ function renderCanvas() {
         drawRigLinks(scene);
     }
     updateStatus();
+    renderKitPanel();
     if (activePane === 'rig') renderRigPane();
 }
 
@@ -2032,10 +2374,11 @@ function rigElement(bid, scene) {
     let h = `<div class="rig-head">
         ${eq ? iconSvgFor(eq, 'cicon blk') : ''}
         <div class="btxt">
-            <div class="b-id">${eq ? eq.id : '?'}</div>
             <div class="b-name">${esc(label)}</div>
+            <div class="b-id">${eq ? eq.id : b.eqId}</div>
         </div>
         ${kids.length && rigView !== 'link' ? `<span class="rig-cnt">+${kids.length}</span>` : ''}
+        ${rigView === 'link' ? '' : kitTag(bid, scene, !kids.length)}
         <button class="b-remove" onclick="removeBlock('${bid}', event)">×</button>
     </div>`;
 
@@ -2069,13 +2412,14 @@ function kidRows(pid, depth, scene) {
         const ce = eqOfBlock(cid, scene);
         if (!ce) continue;
         const pe = eqOfBlock(pid, scene);
-        const sd = slotsFor(pe).find(s => s.k === cb.slot);
+        // 서버 목록을 받기 전에는 아직 모르는 장비일 수 있다 (그때 멈추면 서버 목록도 못 받는다)
+        const sd = pe && slotsFor(pe).find(s => s.k === cb.slot);
         h += `<div class="rig-kid cat-${ce.cat}${cb.warn ? ' warn' : ''}" data-bid="${cid}"
-                 draggable="true" style="padding-left:${8 + depth * 13}px">
+                 draggable="true" style="padding-left:${8 + depth * 13}px"
+                 title="${esc(sd ? sd.n : (cb.slot || ''))}${cb.warn ? ' · 규격이 다르지만 연결됨' : ''}">
                 ${iconSvgFor(ce, 'cicon sm')}
-                <span class="kid-slot">${sd ? sd.n : (cb.slot || '')}</span>
-                <span class="kid-id">${ce.id}</span>
                 <span class="kid-nm">${esc(ce.nick || ce.product || ce.sub)}</span>
+                <span class="kid-id">${ce.id}</span>
                 <span class="kid-x" onclick="detachBlock('${cid}',event)">×</span>
               </div>`;
         if (rigView !== 'link') h += kidRows(cid, depth + 1, scene);
@@ -2155,7 +2499,8 @@ function updateStatus() {
         const bc = Object.keys(s.blocks).length;
         const gc = Object.keys(s.groups).length;
         document.getElementById('status-info').textContent =
-            `씬: ${s.name} | 배치: ${bc}개 블록, ${gc}개 그룹 | 선택: ${selectedIds.size}개`;
+            `묶음 ${rootBlocks(s).length}개 · 장비 ${bc}개 · 챙김 ${checklistProgress().done}/${bc}`
+            + (gc ? ` · 구역 ${gc}개` : '') + (selectedIds.size ? ` · 선택 ${selectedIds.size}개` : '');
     }
     // 세트 패널이 열려 있으면 '배치됨' 상태 갱신
     if (typeof activePane !== 'undefined' && activePane === 'sets') renderSets();
@@ -2523,8 +2868,10 @@ function toggleAlignMenu(e) {
     document.getElementById('align-dd').classList.toggle('open');
 }
 document.addEventListener('click', () => {
-    const dd = document.getElementById('align-dd');
-    if (dd) dd.classList.remove('open');
+    ['align-dd', 'more-dd'].forEach(id => {
+        const dd = document.getElementById(id);
+        if (dd) dd.classList.remove('open');
+    });
 });
 
 function snapVal(v) {
@@ -2536,7 +2883,7 @@ function toggleSnap() {
     state.snapEnabled = snapEnabled;
     saveState();
     const btn = document.getElementById('snap-btn');
-    btn.textContent = snapEnabled ? '⊞ 스냅 ON' : '⊞ 스냅 OFF';
+    btn.textContent = snapEnabled ? '격자 맞춤 켬' : '격자 맞춤 끔';
     btn.classList.toggle('primary', snapEnabled);
 }
 
@@ -3031,8 +3378,10 @@ function updateSceneChip() {
         sb.classList.toggle('on', shared);
         sb.textContent = shared ? '🔗 공유 중' : '🔗 공유';
     }
+    syncShell();
 }
 function switchMode(m) {
+    closeChecklist();                 // 다른 보기로 가면 출고 체크 탭은 닫는다
     const scene = currentScene();
     scene.mode = m;
     const ml = document.getElementById('mode-list');
@@ -3599,7 +3948,8 @@ async function pushWorkspace() {
                 updated_at: new Date().toISOString(),
             }),
         });
-    } catch (e) { console.warn('작업공간 저장 실패 — 로컬엔 저장됨', e); }   // 오프라인이어도 앱은 정상
+        setSaveState('server');
+    } catch (e) { setSaveState('failed'); console.warn('작업공간 저장 실패 — 로컬엔 저장됨', e); }   // 오프라인이어도 앱은 정상
 }
 async function pullWorkspace() {
     if (!isLoggedIn()) return;
@@ -3629,7 +3979,9 @@ async function refreshFromServer() {
     try {
         if (isLoggedIn()) await pullWorkspace();     // 서버 작업공간(씬·세트)을 로컬에 덮어씀
         await loadEquipmentFromServer();             // 장비 마스터·치수 재로딩
+        const ck = isCheckOpen();                    // 출고 체크를 보던 중이면 그대로 둔다
         switchMode(currentScene().mode || 'list');
+        if (ck) openChecklist();
         renderSceneSelect(); renderList(); renderPalette(); renderScenePane();
         setStatus('최신 데이터를 불러왔습니다');
     } catch (e) {
@@ -4752,8 +5104,7 @@ let dragPayload = null;         // {eqId} 또는 {bid}
 function setRigView(v) {
     rigView = v;
     state.rigView = v;
-    document.querySelectorAll('#rig-view button').forEach(b =>
-        b.classList.toggle('primary', b.dataset.v === v));
+    syncRigView();
     const svg = document.getElementById('rig-links');
     if (svg && v !== 'link') svg.innerHTML = '';
     saveState(); renderCanvas();
@@ -5530,6 +5881,8 @@ function toggleRailMore() {
 
 // ───────── 레일: 장비 카테고리 ─────────
 function renderRail() {
+    const te = document.getElementById('tab-equip');
+    if (te) te.classList.toggle('on', activePane === 'equip');
     const box = document.getElementById('rail-cats');
     if (!box) return;
     const counts = {};
@@ -5677,8 +6030,8 @@ function renderRigPane() {
     const roots = rootBlocks(s);
     let h = `<div class="pane-sec">표시 방식</div>
       <div class="pane-btns" id="rig-view">
-        <button data-v="nest" class="${rigView === 'nest' ? 'primary' : ''}" onclick="setRigView('nest')">중첩</button>
-        <button data-v="link" class="${rigView === 'link' ? 'primary' : ''}" onclick="setRigView('link')">선 연결</button>
+        <button data-v="nest" class="${rigView === 'nest' ? 'primary' : ''}" onclick="setRigView('nest')">펼침</button>
+        <button data-v="link" class="${rigView === 'link' ? 'primary' : ''}" onclick="setRigView('link')">연결선</button>
         <button data-v="fold" class="${rigView === 'fold' ? 'primary' : ''}" onclick="setRigView('fold')">접기</button>
       </div>`;
     h += `<div class="pane-sec">조립체 (${roots.length})</div>`;
@@ -5722,7 +6075,8 @@ function focusBlock(bid) {
     renderRigPane();
 }
 
-// ───────── 차량 적재 체크리스트 ─────────
+// ───────── 출고 체크 (옛 이름: 차량 적재 체크리스트) ─────────
+// 체크 상태는 예전과 같은 scene.checked 에 저장한다 (작업공간과 함께 서버로 간다).
 // 부품 블록이 어느 슬롯(렌즈·배터리…)에 붙었는지 이름을 찾는다.
 function checkSlotName(b, scene) {
     if (!b.parent) return '';
@@ -5765,6 +6119,57 @@ function checklistProgress() {
     for (const bid of Object.keys(scene.blocks || {})) { total++; if (checked[bid]) done++; }
     return { total, done };
 }
+// 묶음(루트 + 딸린 부품) 하나의 챙김 상태
+function kitProgress(root, scene) {
+    scene = scene || currentScene();
+    const checked = scene.checked || {};
+    const ids = [root, ...descendantBlocks(root, scene)];
+    return { ids, total: ids.length, done: ids.filter(id => checked[id]).length };
+}
+// 묶음 카드에 붙는 꼬리표. single 이면 글자 대신 점만 (카드 폭이 넓어져 옆 블록을 덮지 않게)
+function kitTag(root, scene, single) {
+    if (isViewOnly()) return '';                 // 공유 링크에는 챙김 상태가 담기지 않는다
+    const p = kitProgress(root, scene);
+    const full = p.done === p.total;
+    if (single) return `<span class="kit-dot${full ? ' full' : ''}" title="${full ? '챙김' : '아직 안 챙김'}">${full ? '✓' : ''}</span>`;
+    return `<span class="kit-tag${full ? ' full' : ''}">${full ? '다 챙김' : p.done + '/' + p.total + ' 챙김'}</span>`;
+}
+// 묶음별 목록: 배치도의 루트 하나가 한 묶음. 카메라·조명 → 나머지 분류 순.
+function checklistKits() {
+    const scene = currentScene();
+    const ci = c => { const i = CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; };
+    const catOf = bid => { const e = eqOfBlock(bid, scene); return e ? e.cat : 'ETC'; };
+    return rootBlocks(scene)
+        .sort((a, b) => ci(catOf(a)) - ci(catOf(b))
+            || String(scene.blocks[a].eqId).localeCompare(String(scene.blocks[b].eqId)))
+        .map(root => ({
+            root, cat: catOf(root),
+            name: scene.blocks[root].label || dispName(eqOfBlock(root, scene)),
+            items: kitProgress(root, scene).ids.map(bid => {
+                const b = scene.blocks[bid], eq = eqOfBlock(bid, scene);
+                return { bid, id: b.eqId, cat: (eq && eq.cat) || 'ETC', name: dispName(eq),
+                         slotName: checkSlotName(b, scene) };
+            }),
+        }));
+}
+function setCheckGroup(g) {
+    state.ckGroup = g;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    renderChecklist();
+}
+function isCheckOpen() {
+    const view = document.getElementById('checklist-view');
+    return !!view && view.style.display === 'flex';
+}
+function checkRowHTML(it, on) {
+    const tag = it.slotName ? `<span class="cl-part-tag">${esc(it.slotName)}</span>` : '';
+    return `<div class="cl-row ${on ? 'done' : ''}" role="checkbox" aria-checked="${on}" onclick="toggleCheck('${it.bid}')">
+              <div class="cl-box">${on ? '✓' : ''}</div>
+              <div class="cl-name">${esc(it.name)}${tag}</div>
+              <div class="cl-cat-t">${CAT_NAMES[it.cat] || ''}</div>
+              <div class="cl-id">${esc(it.id)}</div>
+            </div>`;
+}
 function renderChecklist() {
     const view = document.getElementById('checklist-view');
     if (!view) return;
@@ -5772,49 +6177,58 @@ function renderChecklist() {
     const checked = scene.checked || {};
     const onlyEl = document.getElementById('cl-only');
     const onlyLeft = !!(onlyEl && onlyEl.checked);
-    document.getElementById('cl-scene').textContent = scene.name || '차량 체크리스트';
+    const byCat = state.ckGroup === 'cat';
+    document.querySelectorAll('#cl-group button').forEach(b =>
+        b.classList.toggle('on', b.dataset.g === (byCat ? 'cat' : 'kit')));
     const { total, done } = checklistProgress();
     document.getElementById('cl-prog').innerHTML = total
-        ? `실음 <b>${done}</b> / ${total}` + (done === total ? ' · ✅ 전부 실었습니다' : '')
-        : '이 씬에 장비가 없습니다';
+        ? `챙김 <b>${done}</b> / ${total}` : '이 씬에 장비가 없습니다';
+    document.getElementById('cl-left').textContent = !total ? ''
+        : done === total ? '모두 챙겼어요' : `아직 ${total - done}개 남았어요`;
     document.getElementById('cl-progfill').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    syncShell();
     const body = document.getElementById('cl-body');
     if (!total) {
         body.innerHTML = '<div class="cl-empty">이 씬(배치도)에 배치된 장비가 없습니다.<br>' +
-            '배치도에서 장비를 놓으면 여기 체크리스트에 나타납니다.</div>';
+            '배치도에서 장비를 놓으면 여기 목록에 나타납니다.</div>';
         return;
     }
+    const groups = byCat
+        ? checklistItems().map(g => ({ cat: g.cat, name: g.catName,
+            items: g.items.map(it => Object.assign({ cat: g.cat }, it)) }))
+        : checklistKits();
     let h = '', shown = 0;
-    for (const g of checklistItems()) {
+    for (const g of groups) {
         const items = onlyLeft ? g.items.filter(it => !checked[it.bid]) : g.items;
         if (!items.length) continue;
-        h += `<div class="cl-cat"><div class="cl-cat-h">${g.icon} ${esc(g.catName)} ` +
-             `<span class="cl-cat-n">${g.items.length}</span></div>`;
-        for (const it of items) {
-            shown++;
-            const on = !!checked[it.bid];
-            const tag = it.slotName ? `<span class="cl-part-tag">${esc(it.slotName)}</span>` : '';
-            h += `<div class="cl-row ${on ? 'done' : ''}" onclick="toggleCheck('${it.bid}')">
-                    <div class="cl-box">${on ? '✓' : ''}</div>
-                    <div class="cl-tx"><div class="cl-name">${esc(it.name)}${tag}</div>
-                      <div class="cl-id">${esc(it.id)}</div></div>
-                  </div>`;
-        }
-        h += `</div>`;
+        shown += items.length;
+        const kd = g.items.filter(it => checked[it.bid]).length, full = kd === g.items.length;
+        const pick = g.root ? ` onclick="pickKit('${g.root}')"` : '';
+        h += `<div class="cl-cat cat-${g.cat}${g.root && selectedIds.has(g.root) ? ' sel' : ''}">
+                <div class="cl-cat-h"${pick}><i></i><span class="cl-cat-nm">${esc(g.name)}</span>
+                  <span class="kit-tag${full ? ' full' : ''}">${full ? '다 챙김' : kd + '/' + g.items.length + ' 챙김'}</span></div>
+                ${items.map(it => checkRowHTML(it, !!checked[it.bid])).join('')}
+              </div>`;
     }
-    if (!shown && onlyLeft) h = '<div class="cl-empty">안 실은 장비가 없습니다. 🎉<br>모두 실었어요.</div>';
+    if (!shown) h = '<div class="cl-empty">남은 장비가 없습니다.<br>모두 챙겼어요.</div>';
     body.innerHTML = h;
 }
 function openChecklist() {
+    if (isViewOnly()) return;
+    if ((currentScene().mode || 'list') === 'list') switchMode('layout');
     const scene = currentScene();
     if (!scene.checked) scene.checked = {};
     const view = document.getElementById('checklist-view');
     if (view) view.style.display = 'flex';
     renderChecklist();
+    renderKitPanel();
+    if (isMobile()) closeNav();
 }
 function closeChecklist() {
-    const view = document.getElementById('checklist-view');
-    if (view) view.style.display = 'none';
+    if (!isCheckOpen()) return;
+    document.getElementById('checklist-view').style.display = 'none';
+    syncShell();
+    if (currentScene().mode === 'layout') renderCanvas();     // 카드의 챙김 표시를 맞춘다
 }
 function toggleCheck(bid) {
     const scene = currentScene();
@@ -5824,6 +6238,18 @@ function toggleCheck(bid) {
     else scene.checked[bid] = true;
     saveState();          // 로그인 시 서버 동기화까지 자동
     renderChecklist();
+    renderKitPanel();
+    updateStatus();
+}
+function checkAllItems() {
+    const scene = currentScene();
+    const { total, done } = checklistProgress();
+    if (!total || done === total) return;
+    if (!confirm(`남은 ${total - done}개를 모두 챙김으로 표시할까요?`)) return;
+    scene.checked = scene.checked || {};
+    Object.keys(scene.blocks).forEach(bid => { scene.checked[bid] = true; });
+    saveState();
+    renderChecklist(); renderKitPanel(); updateStatus();
 }
 function resetChecklist() {
     const scene = currentScene();
@@ -5831,7 +6257,7 @@ function resetChecklist() {
     if (!confirm('체크 표시를 모두 해제할까요?')) return;
     scene.checked = {};
     saveState();
-    renderChecklist();
+    renderChecklist(); renderKitPanel(); updateStatus();
 }
 
 // ───────── 씬 패널 ─────────
@@ -5840,35 +6266,21 @@ function renderScenePane() {
     if (!box) return;
     if (typeof viewOnly !== 'undefined' && viewOnly) { box.innerHTML =
         '<div class="slot-help">보기 전용으로 열린 배치입니다.</div>'; return; }
-    let h = '';
-    for (const [id, sc] of Object.entries(state.scenes)) {
-        const on = id === state.currentScene;
-        const nb = Object.keys(sc.blocks || {}).length;
-        const nf = sc.floor ? Object.keys(sc.floor.items || {}).length : 0;
-        h += `<div class="plist-item ${on ? 'on' : ''}" onclick="gotoScene('${id}')">
-                <div class="pi-tx"><div class="pi-t">${esc(sc.name)}</div>
-                  <div class="pi-s">배치 ${nb} · 평면 ${nf}${sc.mode === 'three' ? ' · 3D' : ''}</div></div>
-              </div>`;
-    }
-    h += `<div class="pane-btns">
-            <button class="primary" onclick="newScene()">+ 새 씬</button>
-            <button onclick="renameScene()">이름 변경</button></div>
+    let h = `<div class="scene-top">
+            <input type="search" id="scene-q" placeholder="씬 이름 검색" value="${esc(sceneQ)}"
+                   oninput="sceneQ=this.value;document.getElementById('scene-list').innerHTML=sceneListHTML()">
+            <button class="primary" onclick="newScene()">+ 새 씬</button></div>
+          <div id="scene-list">${sceneListHTML()}</div>
+          <div class="pane-sec">지금 씬</div>
           <div class="pane-btns">
-            <button onclick="clearScene()">🗑 초기화</button>
+            <button onclick="renameScene()">이름 변경</button>
             <button class="danger" onclick="deleteScene()">씬 삭제</button></div>
-          <div class="pane-sec">차량 적재</div>
-          <div class="slot-help" style="margin-bottom:8px">
-            이 씬의 장비를 하나씩 체크하며 실을 수 있어요.<br>아이패드로 앱을 열어 확인하기 좋습니다.
-          </div>
-          <div class="pane-btns">
-            <button class="primary" onclick="openChecklist()">✅ 차량 체크리스트</button>
-          </div>
           <div class="pane-sec">외부 공유</div>
           <div class="slot-help" style="margin-bottom:8px">
             씬마다 링크는 <b>하나</b>입니다. 배치를 수정하면 링크에 <b>자동 반영</b>돼요.<br>회수는 로그인 후 언제든 가능합니다.
           </div>
           <div class="pane-btns">
-            <button class="primary" onclick="shareCurrentScene()">🔗 이 씬 공유하기</button>
+            <button onclick="shareCurrentScene()">🔗 이 씬 공유하기</button>
           </div>
           ${(() => {
             const shared = Object.entries(state.scenes).filter(([, s]) => s.shareId);
@@ -5896,8 +6308,41 @@ function gotoScene(id) {
     selectedIds.clear(); floorSel = null; three3Sel = null;
     saveState();
     applyEqEdits();
-    switchMode(currentScene().mode || 'list');   // 선택한 씬의 모드로 전환하며 다시 그림
+    const ck = isCheckOpen();
+    const md = currentScene().mode;
+    switchMode(!md || md === 'list' ? 'layout' : md);   // 씬을 골랐으면 장비 리스트가 아니라 그 씬을 연다
+    if (ck) openChecklist();                            // 출고 체크를 보던 중이면 새 씬의 체크로 이어 간다
     renderScenePane();
+}
+// 씬 이름 앞의 날짜(260821, 260821-22)를 읽어 월별로 묶는다. 날짜가 없으면 맨 뒤로.
+let sceneQ = '';
+function sceneDate(name) {
+    const m = String(name || '').match(/^\s*(\d{2})(\d{2})(\d{2})(?:\s*[-~]\s*(\d{1,4}))?[\s_]+(.+)$/);
+    if (!m) return null;
+    const mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return { key: m[1] + m[2] + m[3], month: `20${m[1]}년 ${mo}월`,
+             day: `${mo}월 ${d}일` + (m[4] ? `~${+m[4].slice(-2)}일` : ''), title: m[5].trim() };
+}
+function sceneListHTML() {
+    const q = sceneQ.trim().toLowerCase();
+    const list = Object.entries(state.scenes)
+        .filter(([, sc]) => !q || String(sc.name).toLowerCase().includes(q))
+        .map(([id, sc], i) => ({ id, sc, i, d: sceneDate(sc.name) }))
+        .sort((a, b) => a.d && b.d ? b.d.key.localeCompare(a.d.key) || a.i - b.i
+                      : a.d ? -1 : b.d ? 1 : a.i - b.i);
+    if (!list.length) return '<div class="slot-help">찾는 이름의 씬이 없습니다.</div>';
+    let h = '', last = null;
+    list.forEach(({ id, sc, d }) => {
+        const sec = d ? d.month : '날짜 없는 씬';
+        if (sec !== last) { h += `<div class="pane-sec">${sec}</div>`; last = sec; }
+        h += `<div class="plist-item ${id === state.currentScene ? 'on' : ''}" onclick="gotoScene('${id}')" title="${esc(sc.name)}">
+                <div class="pi-tx"><div class="pi-t">${esc(d ? d.title : sc.name)}</div>
+                  ${d ? `<div class="pi-s">${d.day}${sc.shareId ? ' · 공유 중' : ''}</div>` : ''}</div>
+                <span class="pi-n">장비 ${Object.keys(sc.blocks || {}).length}</span>
+              </div>`;
+    });
+    return h;
 }
 
 // ───────── 배경 도면 크기/이동 ─────────
@@ -9157,7 +9602,8 @@ function deleteScene() {
     if (!confirm(`"${currentScene().name}" 씬을 삭제할까?`)) return;
     delete state.scenes[state.currentScene];
     state.currentScene = Object.keys(state.scenes)[0];
-    saveState(); renderSceneSelect(); renderPalette(); renderCanvas();
+    renderSceneSelect();
+    gotoScene(state.currentScene);      // 남은 씬으로 화면과 목록을 함께 옮긴다
 }
 function clearScene() {
     const s = currentScene();
@@ -9228,12 +9674,151 @@ function importJSON() {
     input.click();
 }
 
+// ═══════════════════════════════════════════════════
+//  화면 틀 (2026-12 개편 '작업대형')
+//  상단 바 · 왼쪽 탭 · 오른쪽 묶음 상세. 데이터는 건드리지 않고 보여주는 일만 한다.
+// ═══════════════════════════════════════════════════
+// 저장 상태: 어디까지 저장됐는지 사실대로만 적는다
+function setSaveState(kind) {
+    const el = document.getElementById('save-state');
+    if (!el) return;
+    const d = new Date(), hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    el.dataset.k = kind;
+    el.textContent = kind === 'saving' ? '저장 중…'
+        : kind === 'server' ? '저장됨 · ' + hm
+        : kind === 'failed' ? '이 브라우저에만 저장됨'
+        : '이 브라우저에 저장됨';
+    el.title = kind === 'failed' ? '서버에 닿지 못했습니다. 다음 저장 때 다시 시도합니다.'
+        : kind === 'local' ? '로그인하면 서버에 저장돼 다른 기기에서도 이어집니다.' : '';
+}
+// 현재 모드·체크 탭에 맞춰 틀을 맞춘다 (CSS 가 data-mode / data-check 를 본다)
+function syncShell() {
+    const app = document.getElementById('app');
+    const ck = isCheckOpen();
+    app.dataset.mode = currentScene().mode || 'list';
+    app.dataset.check = ck ? '1' : '';
+    const tab = document.getElementById('mode-check');
+    if (tab) tab.classList.toggle('on', ck);
+    const n = document.getElementById('ck-count');
+    const p = checklistProgress();
+    if (n) n.textContent = p.total ? `${p.done}/${p.total}` : '';
+    const dock = document.getElementById('mode-dock');       // 가운데 탭 폭만큼 상단 바를 비워 둔다
+    if (dock && dock.offsetWidth) app.style.setProperty('--dock-w', dock.offsetWidth + 'px');
+}
+function syncRigView() {
+    document.querySelectorAll('#rig-view button').forEach(b => {
+        b.classList.toggle('on', b.dataset.v === rigView);
+        b.classList.toggle('primary', b.dataset.v === rigView);
+    });
+}
+// 왼쪽 탭: 다시 눌러도 접히지 않는다 (접기는 가장자리 손잡이로)
+function sideTab(p) {
+    if (document.getElementById('app').classList.contains('pal-hidden') && !isMobile()) togglePalette();
+    if (p === 'equip') openCat('ALL', true); else openPane(p, true);
+}
+function openScenePicker() {
+    if (!isMobile() && currentScene().mode === 'list') switchMode('layout');
+    openPane('scenes', true);
+    const app = document.getElementById('app');
+    if (isMobile()) app.classList.add('nav-open');
+    else if (app.classList.contains('pal-hidden')) togglePalette();
+}
+function toggleMoreMenu(e) {
+    e.stopPropagation();
+    document.getElementById('more-dd').classList.toggle('open');
+}
+
+const KEY_HELP = [
+    ['배치도', [['빈 곳 드래그', '여러 개 고르기'], ['Space + 드래그', '화면 이동'],
+        ['블록을 다른 블록 위로', '한 묶음으로 결합'], ['Shift + 클릭', '더 고르기'],
+        ['더블클릭', '블록 이름 바꾸기'], ['Delete', '고른 블록 삭제']]],
+    ['평면도', [['R / Shift + R', '15도씩 회전'], ['E', '크기 바꾸기'], ['Delete', '고른 장비 삭제']]],
+    ['3D', [['드래그 / 휠', '회전 / 확대'], ['방향키', '시점 이동'], ['V', '1인칭으로 걷기'], ['Home', '전체 보기']]],
+];
+function openKeys() {
+    document.getElementById('keys-body').innerHTML = KEY_HELP.map(([t, rows]) =>
+        `<div class="pane-sec">${t}</div><div class="slot-help">` + rows.map(([k, v]) =>
+            `<div class="sh-row"><span class="sh-k">${k}</span>${v}</div>`).join('') + '</div>').join('');
+    document.getElementById('keys-modal').classList.add('on');
+}
+function closeKeys() { document.getElementById('keys-modal').classList.remove('on'); }
+
+// ───────── 고른 묶음 상세 (오른쪽) ─────────
+let kitHidden = false;                 // 사용자가 닫아 둔 상태 (이 화면에서만)
+function selectedKit() {
+    const scene = currentScene();
+    for (const bid of selectedIds) if (scene.blocks && scene.blocks[bid]) return rootOf(bid, scene);
+    return null;
+}
+function pickKit(root) {
+    selectedIds.clear(); selectedIds.add(root);
+    kitHidden = false;
+    if (isCheckOpen()) { renderChecklist(); renderKitPanel(); updateStatus(); } else renderCanvas();
+}
+function toggleKitPanel() { kitHidden = !kitHidden; renderKitPanel(); }
+function renderKitPanel() {
+    const box = document.getElementById('kit-panel');
+    if (!box) return;
+    const app = document.getElementById('app');
+    const root = selectedKit();
+    app.dataset.kit = kitHidden ? 'closed' : root ? 'on' : 'empty';
+    if (kitHidden) {
+        box.innerHTML = `<button class="kp-open" onclick="toggleKitPanel()" title="묶음 상세 열기">‹</button>`;
+        return;
+    }
+    const head = `<div class="kp-top"><span>선택한 묶음</span>
+        <button class="kp-x" onclick="toggleKitPanel()" title="닫기" aria-label="닫기">×</button></div>`;
+    if (!root) {
+        box.innerHTML = head + `<p class="kp-empty">배치도에서 카드를 누르면 들어 있는 장비와 챙김 상태가 여기 나옵니다.</p>`;
+        return;
+    }
+    const scene = currentScene(), eq = eqOfBlock(root, scene);
+    const p = kitProgress(root, scene), checked = scene.checked || {};
+    const parts = p.ids.slice(1).map(bid => ({ bid, eq: eqOfBlock(bid, scene), id: scene.blocks[bid].eqId }));
+    const cnt = {};
+    parts.forEach(x => { const n = x.eq ? CAT_NAMES[x.eq.cat] : '기타'; cnt[n] = (cnt[n] || 0) + 1; });
+    const left = p.total - p.done;
+    box.innerHTML = head + `
+        <div class="kp-name">${esc(scene.blocks[root].label || dispName(eq))}</div>
+        <div class="kp-id">${scene.blocks[root].eqId}${eq ? ' · ' + CAT_NAMES[eq.cat] : ''}</div>
+        <p class="kp-sum">${Object.keys(cnt).map(k => `${k} ${cnt[k]}`).join(' · ') || '딸린 부품 없이 혼자 놓인 장비'}</p>
+        <div class="kp-list">${parts.map(x => `
+            <div class="kp-row cat-${x.eq ? x.eq.cat : 'ETC'}${checked[x.bid] ? ' done' : ''}">
+              <i></i><span class="kp-nm">${esc(dispName(x.eq))}</span>
+              <span class="kp-cat">${x.eq ? CAT_NAMES[x.eq.cat] : ''}</span></div>`).join('')}</div>
+        <button class="primary kp-btn" onclick="saveKitAsSet('${root}')">이 묶음을 세트로 저장</button>
+        <button class="kp-btn" onclick="openInList('${scene.blocks[root].eqId}')">장비 상세 열기</button>
+        <div class="kp-check"><span class="kp-k">출고 체크</span>
+          <span>${left ? `이 묶음 ${p.done}/${p.total} 챙김` : '이 묶음은 다 챙겼어요'}</span>
+          ${isCheckOpen() ? '' : `<button onclick="openChecklist()">출고 체크 열기</button>`}</div>`;
+}
+// 묶음 전체(루트 + 부품)를 세트로. 세트 저장 형식은 기존과 같다.
+function saveKitAsSet(root) {
+    const scene = currentScene();
+    if (!scene.blocks[root]) return;
+    const eqIds = kitProgress(root, scene).ids.map(b => scene.blocks[b].eqId);
+    const name = prompt(`세트 이름 (${eqIds.length}개 장비)`, scene.blocks[root].label || dispName(eqOfBlock(root, scene)));
+    if (!name || !name.trim()) return;
+    state.sets = state.sets || {};
+    state.sets['set_' + Date.now().toString(36)] = { name: name.trim(), eqIds };
+    saveState();
+    openPane('sets', true);
+    setStatus(`"${name.trim()}" 세트에 ${eqIds.length}개를 저장했습니다`);
+}
+// 장비 리스트에서 이 장비를 찾아 보여준다
+function openInList(id) {
+    listState.cat = 'ALL'; listState.status = ''; listState.brand = ''; listState.only = '';
+    listState.q = id;
+    switchMode('list');
+}
+window.addEventListener('resize', syncShell);
+
 // ===================== 초기 렌더 =====================
 // 저장된 스냅 설정 복원
 if (state.snapEnabled) {
     snapEnabled = true;
     const sb = document.getElementById('snap-btn');
-    sb.textContent = '⊞ 스냅 ON';
+    sb.textContent = '격자 맞춤 켬';
     sb.classList.add('primary');
 }
 if (state.palHidden) {
@@ -9241,9 +9826,11 @@ if (state.palHidden) {
     document.getElementById('panel-tab').textContent = '›';
 } else document.getElementById('panel-tab').textContent = '‹';
 if (state.rigView) rigView = state.rigView;
+syncRigView();
+if (state.palOpen) state.palOpen.forEach(c => palOpen.add(c));
 renderSceneSelect();
 renderPalette();
-activeCat = state.cat || 'ALL';
+activeCat = 'ALL';                 // 분류 고르기는 '장비 추가' 탭의 접이식 목록이 맡는다
 railMore = !!state.railMore;
 railCats = state.railCats !== false;
 if (RAIL_MORE.includes(activeCat)) railMore = true;
