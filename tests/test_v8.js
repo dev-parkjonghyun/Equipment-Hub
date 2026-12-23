@@ -54,7 +54,7 @@ t('결합 가능 자리표', rig.includes('렌즈1 · 지지대1'));
 
 console.log('=== 5. 씬 칩 ===');
 t('scene-name-tag 제거', !html.includes('scene-name-tag'));
-t('클릭 가능한 씬 칩', html.includes('id="scene-chip"')&&html.includes("openPane('scenes')"));
+t('클릭 가능한 씬 칩', html.includes('id="scene-chip"')&&html.includes('onclick="openScenePicker()"'));
 A.switchMode('layout');
 t('씬 이름 표시', H.store['scene-chip'].innerHTML.includes('씬'), H.store['scene-chip'].innerHTML);
 

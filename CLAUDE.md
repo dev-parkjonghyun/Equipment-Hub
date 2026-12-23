@@ -27,7 +27,7 @@ generate_html.py      앱 전체 소스 (약 7,600줄). 여기만 고칩니다.
 equipment_data.json   장비 목록 폴백 (서버 연결 전 / 오프라인용)
 vendor/three.min.js   Three.js r149 — 빌드 시 통째로 인라인됩니다
 dist/index.html       빌드 결과 (약 970KB, GitHub Pages 에 올리는 파일)
-tests/                Node vm 위에서 도는 테스트 22개, 1,060항목
+tests/                Node vm 위에서 도는 테스트 34개, 1,550항목쯤
 supabase/             테이블·RLS SQL, Edge Function
 docs/SETUP.md         서버 설치 안내 (사용자용)
 data/                 원본 엑셀
@@ -144,6 +144,19 @@ scene = { name, mode, blocks:{}, groups:{}, floor:{ zoom, items:{}, rooms:[], su
 좌측 레일 상단에 목록, 그 아래 씬·세트·조립 도구, 그 아래 카테고리.
 
 ---
+
+### 2026-12 화면 개편
+
+CSS 는 `<style>` 맨 끝, JS 는 `// ===== 초기 렌더` 바로 앞에 덩어리로 붙어 있습니다. 앞쪽 규칙을 덮어쓰는 구조라,
+모양을 고칠 때는 이 덩어리부터 보세요.
+
+- **씬 화면** (어두운 화면): 왼쪽 `#side` 탭(씬 · 장비 추가 · 세트 · 조립), 가운데 배치도, 오른쪽 `#kit-panel`
+  (고른 묶음의 부속). 위쪽 `#scene-btn` 에서 씬을 바꿉니다.
+- **출고 체크** 탭: 기존 차량 체크리스트와 같은 데이터(`scene.checked`)를 씁니다. `scene.mode` 가 아니라
+  위에 덮는 상태(`isCheckOpen()`)이고, 버튼은 `class="ck-tab"` 입니다 (`md` 가 아님).
+- **장비 리스트** (밝은 화면, `#app[data-mode=list]`): 상세 · 점검표 · 편집표 · 카드 네 가지 보기.
+  치수는 3D 가 실제로 쓰는 값(`ownSpec`)이고, 근거는 서버 `gear_specs.rule/basis` 로 나눕니다 (`dbSrcKey`).
+  서버 값과 3D 값이 다르면 서버 근거를 붙이지 않고 경고를 보여줍니다 (`eqIssues`).
 
 ## 서버 (Supabase)
 

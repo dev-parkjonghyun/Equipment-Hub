@@ -64,7 +64,7 @@ t('체크박스 행 렌더', html.includes('cl-row') && html.includes('cl-box'))
 t('자산번호 렌더', html.includes('CAM-003'));
 t('부품 슬롯 태그 렌더', html.includes('cl-part-tag'));
 t('체크된 행은 done 표시', html.includes('cl-row done'));
-t('진행률 텍스트 갱신', (H.store['cl-prog']._html||'').includes('실음'));
+t('진행률 텍스트 갱신', (H.store['cl-prog']._html||'').includes('챙김'));
 t('열면 화면 표시(flex)', H.store['checklist-view'].style.display==='flex');
 // '안 실은 것만' 필터
 H.store['cl-only'].checked=true;

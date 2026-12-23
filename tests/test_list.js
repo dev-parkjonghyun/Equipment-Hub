@@ -18,6 +18,7 @@ console.log('=== 1. 목록이 첫 화면 ===');
 t('모드 도크 첫 자리', html.indexOf('id="mode-list"')<html.indexOf('id="mode-layout"'));
 t('기본 시작 모드', html.includes("switchMode(currentScene().mode || 'list')"));
 t('저장된 편집값 먼저 적용', html.indexOf('applyEqEdits();')<html.indexOf("switchMode(currentScene().mode || 'list')"));
+L.view='list';                   // 표 동작은 '편집표' 보기에서 확인한다 (기본 보기는 상세)
 A.switchMode('list');
 t('목록 화면만 표시', H.store['list-wrap'].style.display==='block'
   && H.store['canvas-wrap'].style.display==='none' && H.store['three-wrap'].style.display==='none');
