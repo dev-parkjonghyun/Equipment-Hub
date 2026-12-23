@@ -119,7 +119,7 @@ t('지운 장비의 3D 선택 해제', A.getSel3()===null, A.getSel3());
 t('평면도 다중선택도 정리', A.fm().size===0);
 
 console.log('=== 10. 화면 전환 시 항상 최신 ===');
-t('평면도·3D 진입 시 동기화', html.includes("if (m === 'floor' || m === 'three') syncFromLayout(false);"));
+t('평면도·3D·2.0 진입 시 동기화', html.includes("if (m === 'floor' || m === 'three' || m === 'sim2') syncFromLayout(false);"));
 t('결합 후 즉시 반영', html.includes('renderCanvas(); afterLayoutChange();'));
 t('분리 후 즉시 반영', /detachBlock[\s\S]{0,600}afterLayoutChange\(\)/.test(html));
 t('드롭 후 즉시 반영', html.includes('if (bid) { saveState(); renderPalette(); renderCanvas(); afterLayoutChange(); }'));

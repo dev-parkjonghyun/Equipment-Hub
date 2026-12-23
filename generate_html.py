@@ -418,6 +418,104 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
 .ip-lt .cp-row label{width:34px}
 .ip-lt .cp-row span{width:42px}
 @media (max-width:900px){#lux-hud{left:8px;right:8px;transform:none;max-width:none;min-width:0;width:auto;top:auto;bottom:64px}}
+/* ── 2.0 정밀 조명 시뮬레이터 ── */
+#sim2-wrap{flex:1;position:relative;display:none;background:#050607;overflow:hidden;
+  --s2-amber:#ffb547;--s2-card:rgba(17,19,23,.86);--s2-line:rgba(255,255,255,.07)}
+#s2-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.s2-top{position:absolute;left:16px;top:14px;right:360px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:5;pointer-events:none}
+.s2-top>*{pointer-events:auto}
+.s2-seg{display:inline-flex;background:rgba(14,16,19,.82);border:1px solid var(--s2-line);border-radius:9px;padding:3px;
+  backdrop-filter:blur(10px);gap:2px}
+.s2-seg button{background:transparent;border:none;box-shadow:none;color:#9aa3ad;font-size:12px;font-weight:600;
+  padding:6px 12px;border-radius:6px;letter-spacing:-.01em;min-height:0}
+.s2-seg button:hover{color:#e8ecef;background:rgba(255,255,255,.05)}
+.s2-seg button.on{background:#f3efe6;color:#121316}
+.s2-prog{display:flex;align-items:center;gap:8px;background:rgba(14,16,19,.82);border:1px solid var(--s2-line);
+  border-radius:9px;padding:8px 12px;font-size:11px;color:#9aa3ad;font-variant-numeric:tabular-nums;backdrop-filter:blur(10px)}
+.s2-prog>div{width:84px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.s2-prog i{display:block;height:100%;width:0;background:var(--s2-amber);transition:width .2s}
+.s2-legend{position:absolute;left:16px;bottom:40px;display:none;align-items:flex-end;gap:2px;z-index:5;
+  background:rgba(14,16,19,.86);border:1px solid var(--s2-line);border-radius:9px;padding:8px 10px;backdrop-filter:blur(10px)}
+.s2-legend small{color:#9aa3ad;font-size:10.5px;margin-right:8px;align-self:center;white-space:nowrap}
+.s2-legend div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.s2-legend i{width:34px;height:8px;display:block}
+.s2-legend span{font-size:10px;color:#c9cfd5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s2-hint{position:absolute;left:16px;bottom:14px;font-size:11px;color:#6d7680;z-index:4;pointer-events:none}
+#s2-pins{position:absolute;inset:0;pointer-events:none;z-index:4}
+.s2-pin{position:absolute;left:0;top:0;margin:-30px 0 0 -2px;padding:3px 8px 3px 9px;border-radius:6px;white-space:nowrap;
+  background:rgba(12,13,15,.9);color:#fff;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;
+  border:1px solid rgba(255,255,255,.14);pointer-events:auto}
+.s2-pin::after{content:'';position:absolute;left:0;bottom:-8px;width:2px;height:8px;background:rgba(255,255,255,.5)}
+.s2-pin span{font-weight:500;color:#9aa3ad;font-size:10.5px}
+.s2-pin em{font-style:normal;color:var(--s2-amber);font-size:10.5px;margin-left:4px}
+.s2-pin.face{border-color:var(--s2-amber);color:var(--s2-amber)}
+.s2-pin.bg{color:#b9c2cb;margin-top:10px}   /* 얼굴 핀과 겹치지 않게 아래로 */
+.s2-pin.bg::after{bottom:auto;top:-10px;height:10px}
+.s2-pin button{background:none;border:none;box-shadow:none;color:#7d8690;padding:0 0 0 6px;font-size:12px;min-height:0}
+.s2-side{position:absolute;top:12px;right:12px;bottom:12px;width:336px;overflow-y:auto;z-index:6;display:flex;
+  flex-direction:column;gap:10px;scrollbar-width:thin}
+.s2-card{background:var(--s2-card);border:1px solid var(--s2-line);border-radius:12px;padding:14px;backdrop-filter:blur(14px);color:#e8ecef;flex:none}
+.s2-card h4{margin:0 0 10px;font-size:12px;font-weight:650;color:#c9cfd5;display:flex;justify-content:space-between;letter-spacing:-.01em}
+.s2-card h4 span{color:#6d7680;font-weight:500}
+.s2-meter small{display:block;font-size:10.5px;color:#8c959f;margin-bottom:2px}
+.s2-m-top{display:flex;justify-content:space-between;align-items:flex-end}
+.s2-m-top b{font-size:40px;line-height:1;font-weight:700;color:var(--s2-amber);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s2-m-top em{font-style:normal;color:#8c959f;font-size:13px;margin-left:5px}
+.s2-m-ev{text-align:right}.s2-m-ev b{font-size:20px;color:#e8ecef}
+.s2-m-exp{margin:10px 0 12px;font-size:12px;color:#c9cfd5}
+.s2-m-exp>b{font-size:15px;color:#fff}.s2-m-exp span{color:#8c959f}
+.s2-ok{color:#5ad696}.s2-warn{color:#ff6a5e}
+.s2-m-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--s2-line);border-radius:8px;overflow:hidden}
+.s2-m-grid>div{background:#121418;padding:9px 10px}
+.s2-m-grid b{font-size:16px;font-variant-numeric:tabular-nums}
+.s2-m-grid span{display:block;font-size:10.5px;color:#6d7680;margin-top:1px}
+.s2-m-bars{margin-top:12px;display:grid;gap:5px}
+.s2-m-bars>div{display:grid;grid-template-columns:8px 92px 1fr 44px;align-items:center;gap:7px;font-size:11px}
+.s2-m-bars i{width:8px;height:8px;border-radius:50%}
+.s2-m-bars .s2-amb i{background:#59616a}
+.s2-m-bars span{color:#c9cfd5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s2-m-bars em{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.s2-m-bars u{display:block;height:100%;border-radius:3px;background:#59616a}
+.s2-m-bars b{text-align:right;font-variant-numeric:tabular-nums;color:#e8ecef}
+.s2-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s2-grid label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#8c959f}
+.s2-side select{background:#1a1d22;border:1px solid var(--s2-line);color:#e8ecef;border-radius:7px;padding:6px 8px;font-size:12px}
+.s2-l{border:1px solid var(--s2-line);border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.02)}
+.s2-l.open{border-color:rgba(255,181,71,.35);background:rgba(255,181,71,.035)}
+.s2-l.off{opacity:.55}
+.s2-lh{display:flex;align-items:center;gap:8px;padding:9px 10px;cursor:pointer}
+.s2-lh i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.s2-lh b{font-size:12.5px;white-space:nowrap}
+.s2-lh span{flex:1;font-size:10.5px;color:#8c959f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s2-lh em{font-style:normal;font-size:11.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.s2-pw{background:none;border:none;box-shadow:none;color:var(--s2-amber);font-size:13px;padding:0 2px;min-height:0}
+.s2-lb{padding:2px 10px 10px}
+.s2-f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#8c959f;margin:6px 0}
+.s2-f select{flex:1;max-width:200px}
+.s2-sl{display:block;margin:8px 0;font-size:11px;color:#8c959f}
+.s2-sl>span{display:flex;justify-content:space-between}
+.s2-sl b{color:#e8ecef;font-weight:600;font-variant-numeric:tabular-nums}
+.s2-sl input{width:100%;accent-color:var(--s2-amber);margin-top:3px}
+.s2-fix{font-size:11px;color:#6d7680;margin:6px 0}
+.s2-lmeta{font-size:11px;color:#c9cfd5;background:rgba(255,255,255,.04);border-radius:7px;padding:7px 9px;margin-top:8px;line-height:1.6}
+.s2-lmeta b{color:var(--s2-amber)}
+.s2-lbtn{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:10.5px;color:#6d7680}
+.s2-lbtn button{font-size:11px;padding:5px 10px}
+.s2-est{font-size:10px;color:#a0886a;margin-top:6px}
+.s2-row{display:flex;align-items:center;justify-content:space-between;margin:8px 0;font-size:11px;color:#8c959f}
+.s2-mini button{padding:4px 9px;font-size:11px}
+.s2-chk{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#c9cfd5;margin-top:6px}
+.s2-chk input{accent-color:var(--s2-amber)}
+.s2-note{font-size:10.5px;color:#6d7680;line-height:1.6;margin:2px 4px 0}
+.s2-empty-m{font-size:12px;color:#c9cfd5;text-align:center;padding:10px 4px;line-height:1.7}
+.s2-empty-m span{color:#6d7680;font-size:11px}
+.s2-empty{position:absolute;inset:0 360px 0 0;display:none;align-items:center;justify-content:center;z-index:3;pointer-events:none;
+  color:#c9cfd5;text-align:center;font-size:13px;line-height:1.8}
+@media (max-width:900px){
+  .s2-side{top:auto;left:8px;right:8px;width:auto;bottom:8px;max-height:46%}
+  .s2-top{right:16px}.s2-hint{display:none}.s2-empty{inset:0}
+  .s2-legend{bottom:auto;top:100px}
+}
 #item-panel{position:absolute;left:14px;top:14px;width:216px;display:none;z-index:60;
   background:rgba(20,25,32,.93);border:1px solid var(--line-2);border-radius:var(--r-l);
   padding:12px 13px;box-shadow:var(--sh-3);backdrop-filter:blur(10px)}
@@ -1095,6 +1193,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
       <button id="mode-layout" class="md" onclick="switchMode('layout')">배치도</button>
       <button id="mode-floor" class="md" onclick="switchMode('floor')">평면도</button>
       <button id="mode-3d" class="md" onclick="switchMode('three')">3D</button>
+      <button id="mode-s2" class="md" onclick="switchMode('sim2')" title="정밀 조명 시뮬레이터 (시험판)">2.0 Test</button>
     </div>
 
     <main id="main">
@@ -1393,6 +1492,42 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
                     <div class="cp-info" id="ip-info"></div>
                 </div>
             </div>
+        </div>
+        <div id="sim2-wrap">
+            <canvas id="s2-canvas"></canvas>
+            <div id="s2-pins"></div>
+            <div class="s2-top" id="s2-top">
+                <div class="s2-seg" id="s2-mode"><button data-v="real" class="on">실사</button><button data-v="lux">조도 맵</button><button data-v="stop">노출 stop</button></div>
+                <div class="s2-seg" id="s2-view"><button data-v="orbit" class="on">자유 시점</button><button data-v="cam">촬영 카메라</button><button data-v="top">탑뷰</button></div>
+                <div class="s2-prog"><div><i id="s2-prog-bar"></i></div><span id="s2-prog-t">정밀도 0%</span></div>
+            </div>
+            <div class="s2-legend" id="s2-legend"></div>
+            <aside class="s2-side" id="s2-side">
+                <section class="s2-card s2-meter" id="s2-meter"></section>
+                <section class="s2-card">
+                    <h4>카메라 노출</h4>
+                    <div class="s2-grid">
+                        <label>ISO<select id="s2-iso"></select></label>
+                        <label>셔터<select id="s2-sh"></select></label>
+                        <label>조리개<select id="s2-ap"></select></label>
+                        <label>노출 보정<select id="s2-ev"></select></label>
+                    </div>
+                </section>
+                <section class="s2-card">
+                    <h4>조명 <span id="s2-lcount"></span></h4>
+                    <div id="s2-lights"></div>
+                </section>
+                <section class="s2-card">
+                    <h4>공간</h4>
+                    <div class="s2-row"><span>벽·배경</span><div class="s2-seg s2-mini" id="s2-wall"><button data-v="black">블랙</button><button data-v="grey">그레이</button><button data-v="white">화이트</button></div></div>
+                    <div class="s2-row"><span>마네킹</span><div class="s2-seg s2-mini" id="s2-skin"><button data-v="skin">피부톤</button><button data-v="grey">18% 그레이</button></div></div>
+                    <label class="s2-sl"><span>환경광<b id="s2-amb-v"></b></span><input type="range" id="s2-amb" min="0" max="300" step="5"></label>
+                    <label class="s2-chk"><input type="checkbox" id="s2-ball"> 얼굴 옆에 그레이볼(18%) 놓기</label>
+                </section>
+                <p class="s2-note">광량은 장비 1m 조도(추정 스펙)에서 계산합니다. 벽 반사광(바운스)은 계산하지 않으니 환경광으로 보정하세요.</p>
+            </aside>
+            <div class="s2-empty" id="s2-empty"></div>
+            <div class="s2-hint">클릭 = 그 지점 조도 측정 · 드래그 = 회전 · 우클릭/Shift 드래그 = 이동 · 휠 = 줌</div>
         </div>
         <div id="status">
             <span id="status-info">준비</span>
@@ -3035,16 +3170,21 @@ function updateSceneChip() {
 function switchMode(m) {
     const scene = currentScene();
     scene.mode = m;
+    if (m !== 'sim2') s2Leave();
     const ml = document.getElementById('mode-list');
     if (ml) ml.classList.toggle('on', m === 'list');
     document.getElementById('mode-layout').classList.toggle('on', m === 'layout');
     document.getElementById('mode-floor').classList.toggle('on', m === 'floor');
     document.getElementById('mode-3d').classList.toggle('on', m === 'three');
+    const ms2 = document.getElementById('mode-s2');
+    if (ms2) ms2.classList.toggle('on', m === 'sim2');
     updateSceneChip();
     document.getElementById('list-wrap').style.display = m === 'list' ? 'block' : 'none';
     document.getElementById('canvas-wrap').style.display = m === 'layout' ? 'block' : 'none';
     document.getElementById('floor-wrap').style.display = m === 'floor' ? 'block' : 'none';
     document.getElementById('three-wrap').style.display = m === 'three' ? 'block' : 'none';
+    const s2w = document.getElementById('sim2-wrap');
+    if (s2w) s2w.style.display = m === 'sim2' ? 'block' : 'none';
     document.getElementById('list-tools').style.display = m === 'list' ? 'inline-flex' : 'none';
     document.getElementById('layout-tools').style.display = m === 'layout' ? 'inline-flex' : 'none';
     document.getElementById('floor-tools').style.display = m === 'floor' ? 'inline-flex' : 'none';
@@ -3053,7 +3193,7 @@ function switchMode(m) {
     document.getElementById('floor-stats').textContent = '';
     saveState();
     renderPalette();
-    if (m === 'floor' || m === 'three') syncFromLayout(false);
+    if (m === 'floor' || m === 'three' || m === 'sim2') syncFromLayout(false);
     if (m === 'three') {
         if (init3D()) {
             const f = ensure3D(scene);
@@ -3070,6 +3210,7 @@ function switchMode(m) {
         if (pv) pv.style.display = 'none';
         if (m === 'floor') renderFloor();
         else if (m === 'list') renderList();
+        else if (m === 'sim2') s2Enter();
         else renderCanvas();
     }
     if (isMobile()) closeNav();   // 모드를 고르면 서랍을 닫아 캔버스를 보여준다
@@ -7716,6 +7857,7 @@ function buildItemMesh(eq, it) {
                         0, yy, modZ + 0.21).rotation.x = Math.PI / 2;
                 }
             });
+            head.userData.emit = { y: modY, z: modZ };   // 발광면 위치 (2.0 정밀 조명이 씀)
             attachSimLight(head, eq, it, modY, modZ);   // 조명 시뮬 ON 일 때만 실제 스포트라이트
         } else if (eq.cat === 'MOD') {
             if (isTriflector(eq)) {
@@ -8291,6 +8433,879 @@ function syncLightInfo(it, eq) {
     if (photoOf(eq).flash) s += '<br>플래시: 셔터 1/250 이하(동조) 기준';
     el.innerHTML = s;
 }
+
+// ═══════════════════════════════════════════════════
+//  2.0 Test — 정밀 조명 시뮬레이터
+//  · 광원 면적을 프레임마다 흔들어(지터) 누적 → 소프트박스·디퓨저의 실제 '부드러운 그림자'
+//  · HDR(반정밀 부동소수) 누적 후 카메라 노출(ISO·셔터·조리개)로 톤매핑
+//  · 디퓨저 = 램버트 면광원: 투과율(τ)·확산 비율(s)·빛을 받는 면적으로 광량과 퍼짐이 정해짐
+//  · 조도 맵: 모든 표면을 흰색(반사율 1)으로 렌더 → 픽셀값 × π = 그 지점의 조도(lux)
+//  ⚠ 벽 반사(바운스)는 계산하지 않습니다. 환경광 슬라이더로 보정하세요.
+// ═══════════════════════════════════════════════════
+const S2_DIFFS = {
+    auto:    { name: '조립 기준' },
+    none:    { name: '직광 (확산 없음)' },
+    q:       { name: '1/4 디퓨전 천', kind: 'frame', s: 0.30, tau: 0.80 },
+    h:       { name: '1/2 디퓨전 천', kind: 'frame', s: 0.60, tau: 0.65 },
+    full:    { name: '풀 디퓨전 천', kind: 'frame', s: 0.92, tau: 0.50 },
+    sb1:     { name: '소프트박스 (1중)', kind: 'box', tau: 0.55 },
+    sb2:     { name: '소프트박스 (2중)', kind: 'box', tau: 0.40 },
+    sbg:     { name: '소프트박스 + 그리드', kind: 'box', tau: 0.32, grid: true },
+    lantern: { name: '랜턴', kind: 'lantern', tau: 0.45 }
+};
+const S2_SIZES = [0.6, 0.9, 1.2, 1.5];
+const S2_EVS = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2];
+const S2_MAX = 128;                 // 누적 샘플 수 (정밀도)
+const S2_LUX_BANDS = ['#1b1f6b', '#2a59d6', '#1fa3c4', '#2fbf71', '#b5d334', '#f2c230', '#f2852a', '#e8251a', '#ff7ad9'];
+const S2_STOP_COLS = ['#14163f', '#2a2f8f', '#2a59d6', '#1fa3c4', '#cfd3d6', '#f2c230', '#e8251a'];   // -4 … +2
+const S2_LCOLS = ['#ffb547', '#5b9dff', '#5ad696', '#ff6a8a', '#b48cff', '#3fd0d0', '#e8e27a', '#ff8a3d'];
+let S2 = null;
+
+function s2St() {
+    if (!state.s2) state.s2 = {};
+    const s = state.s2;
+    if (!s.mode) s.mode = 'real';
+    if (!s.view) s.view = 'orbit';
+    if (!s.wall) s.wall = 'grey';
+    if (!s.skin) s.skin = 'skin';
+    if (s.ev == null) s.ev = 0;
+    if (s.ap == null) s.ap = 4;
+    return s;
+}
+function s2Halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
+// 스팟 감쇠 곡선을 구 전체로 적분한 '유효 입체각' — 광속(lm) ↔ 광도(cd) 변환에 씁니다
+function s2OmegaEff(half, pen) {
+    if (half >= Math.PI / 2 - 1e-3 && pen >= 0.999) return Math.PI;      // 램버트(코사인) 면광원
+    const cc = Math.cos(half), pc = Math.cos(half * (1 - pen)), N = 240;
+    let s = 0;
+    for (let i = 0; i < N; i++) {
+        const th = (i + 0.5) / N * half;
+        s += simSmooth(cc, pc, Math.cos(th)) * Math.sin(th);
+    }
+    return 2 * Math.PI * s * half / N;
+}
+function s2Falloff(half, pen, c) {
+    if (half >= Math.PI / 2 - 1e-3 && pen >= 0.999) return Math.max(0, c);   // 램버트
+    return simSmooth(Math.cos(half), Math.cos(half * (1 - pen)), c);
+}
+// 장비 전체 광속(lm) — 1m 조도 × 기준 빔의 유효 입체각 × 출력
+function s2Flux(eq, it) {
+    const P = photoOf(eq);
+    const at1m = P.flash ? 2.5 * P.gn * P.gn / simSecs(simExpo().sh) : P.lux1m;
+    const om = P.ref >= 100 ? Math.PI : s2OmegaEff(P.ref / 2 * Math.PI / 180, 0.35);
+    return at1m * om * lightLevel(eq, it);
+}
+function s2NoMod(it) { return Object.assign({}, it, { parts: (it.parts || []).filter(p => p.slot !== 'mod') }); }
+function s2ModSpec(it) {
+    const p = (it.parts || []).find(x => x.slot === 'mod');
+    return p ? (specOf(p.eqId) || {}) : null;
+}
+function s2DifKey(eq, it) {
+    const k = (it.lt && it.lt.dif) || 'auto';
+    if (k !== 'auto' && S2_DIFFS[k]) return k;
+    const mo = modOptics(it);
+    if (!mo) return 'none';
+    return ({ '소프트박스': 'sb1', '랜턴': 'lantern', '디퓨저': 'full', '튜브 소프트박스': 'sbg' })[mo.name] || 'none';
+}
+// 장비 1대가 내는 발광체 목록 (헤드 기준 좌표, +Z 가 빛 방향)
+//  shape: rect(w,h) · disk(r) · sphere(r)  /  I: 축 방향 광도(cd)  /  half·pen: 배광  /  near: 그림자 시작 거리
+function s2Emitters(eq, it) {
+    const P = photoOf(eq), sp = specOf(eq.id) || {};
+    const dk = s2DifKey(eq, it), D = S2_DIFFS[dk];
+    const Phi = s2Flux(eq, it), L = it.lt || {};
+    const ms = s2ModSpec(it) || {};
+    const LAMB = Math.PI / 2;
+    const tube = typeof isPavoTube === 'function' && isPavoTube(eq);
+    if (dk === 'none' || !D.kind) {
+        if (P.ref >= 100 || tube) {                                  // 면광원 조명 (패널·튜브)
+            const w = tube ? (sp.d || 0.53) : (sp.w || 0.3), h = tube ? 0.035 : (sp.h || 0.3);
+            return [{ shape: 'rect', z: 0.012, w, h, I: Phi / Math.PI, half: LAMB, pen: 1, near: 0.02, vis: 'face' }];
+        }
+        const keepMod = (L.dif || 'auto') === 'auto';
+        const O = keepMod ? lightOptics(eq, it) : lightOptics(eq, s2NoMod(it));
+        const half = O.beam / 2 * Math.PI / 180;
+        return [{ shape: 'disk', z: 0.012, r: Math.max(0.03, (sp.w || 0.1) * 0.42), I: Phi * O.eff / s2OmegaEff(half, O.pen),
+                  half, pen: O.pen, near: keepMod ? Math.max(0.06, O.near) : 0.06, vis: 'face' }];
+    }
+    if (D.kind === 'box') {
+        const size = L.sbSize || ms.w || 0.9, depth = Math.max(0.25, ms.d && ms.d > 0.2 ? ms.d : size * 0.6);
+        const half = D.grid ? 25 * Math.PI / 180 : LAMB, pen = D.grid ? 0.7 : 1;
+        return [{ shape: 'disk', z: depth, r: size / 2, I: Phi * D.tau / s2OmegaEff(half, pen), half, pen,
+                  near: 0.03, vis: 'box', depth, size }];
+    }
+    if (D.kind === 'lantern') {
+        const r = (L.sbSize || ms.w || 0.65) / 2;
+        return [{ shape: 'sphere', z: r + 0.06, r, I: Phi * D.tau / (4 * Math.PI), near: r + 0.03, vis: 'lantern' }];
+    }
+    // 프레임 디퓨저(천): 천에 닿은 빛의 s 만큼은 면광원으로 퍼지고, 나머지는 그대로 통과
+    const O = lightOptics(eq, s2NoMod(it)), half = O.beam / 2 * Math.PI / 180;
+    const dist = L.fdist || 0.6;
+    const W = L.fw || (ms.w && ms.d <= 0.2 ? ms.w : 0.75), H = L.fh || (ms.h && ms.d <= 0.2 ? ms.h : 0.9);
+    const a = Math.atan(W / 2 / dist), b = Math.atan(H / 2 / dist);
+    const omR = 4 * Math.asin(Math.sin(a) * Math.sin(b)), omB = s2OmegaEff(half, O.pen);
+    const cap = Math.min(1, omR / omB);
+    const foot = 2 * dist * Math.tan(Math.min(half * 1.15, 1.4));
+    const we = Math.min(W, foot), he = Math.min(H, foot);
+    const r0 = Math.max(0.03, (sp.w || 0.1) * 0.42);
+    return [
+        { shape: 'disk', z: 0.012, r: r0, I: Phi * ((1 - cap) + cap * D.tau * (1 - D.s)) / omB, half, pen: O.pen,
+          near: dist + 0.05, vis: 'face' },
+        { shape: 'rect', z: dist, w: we, h: he, I: Phi * cap * D.tau * D.s / Math.PI, half: LAMB, pen: 1,
+          near: 0.03, vis: 'frame', fw: W, fh: H }
+    ];
+}
+// 발광면 휘도(cd/㎡) — HDR 값 그대로라 노출에 따라 밝기가 맞게 보임
+function s2EmitLum(e) {
+    if (e.shape === 'sphere') return e.I / (Math.PI * e.r * e.r);
+    const area = e.shape === 'rect' ? e.w * e.h : Math.PI * e.r * e.r;
+    return e.I / Math.max(area, 1e-4) * (e.shape === 'disk' && e.vis === 'face' ? 0.25 : 1);   // 리플렉터 면은 과하게 하얘지지 않게
+}
+function s2EmitVisual(head, e, base, col) {
+    const em = new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(s2EmitLum(e)), side: THREE.DoubleSide });
+    const add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); o.position.set(0, base.y, base.z + z);
+        o.userData.s2emit = true; head.add(o); return o; };
+    let glow;
+    if (e.vis === 'box') {
+        const sb = parabolicSoftbox(e.size / 2, e.depth, 16);
+        sb.rotation.x = Math.PI / 2; sb.position.set(0, base.y, base.z);
+        sb.traverse(o => { if (o.isMesh) o.castShadow = true; });
+        head.add(sb);
+        glow = add(new THREE.CircleGeometry(e.r, 40), em, e.z + 0.012);
+    } else if (e.vis === 'lantern') {
+        glow = add(new THREE.SphereGeometry(e.r, 32, 20), em, e.z);
+    } else if (e.vis === 'frame') {
+        const fm = mat(0x1d2025, { roughness: 0.6, metalness: 0.4 });
+        const t = 0.022, z = base.z + e.z;
+        [[0, e.fh / 2, e.fw + t, t], [0, -e.fh / 2, e.fw + t, t], [e.fw / 2, 0, t, e.fh], [-e.fw / 2, 0, t, e.fh]].forEach(([x, y, w, h]) => {
+            const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), fm);
+            b.position.set(x, base.y + y, z); b.castShadow = true; head.add(b);
+        });
+        const cloth = new THREE.Mesh(new THREE.PlaneGeometry(e.fw, e.fh), new THREE.MeshStandardMaterial({
+            color: 0xf4f1ea, roughness: 1, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+        cloth.position.set(0, base.y, z - 0.004); cloth.userData.s2emit = true; head.add(cloth);
+        glow = add(new THREE.PlaneGeometry(e.w, e.h), em, e.z);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, e.z, 6), M.aluDk());
+        rod.rotation.x = Math.PI / 2; rod.position.set(0, base.y - e.fh / 2 - 0.03, base.z + e.z / 2); head.add(rod);
+    } else {
+        glow = e.shape === 'rect' ? add(new THREE.PlaneGeometry(e.w, e.h), em, e.z)
+                                  : add(new THREE.CircleGeometry(e.r, 28), em, e.z);
+    }
+    return glow;
+}
+function s2MakeLight(head, e, base, col, idx) {
+    let l;
+    if (e.shape === 'sphere') {
+        l = new THREE.PointLight(col, e.I, 0, 2);
+        l.shadow.camera.near = e.near;
+    } else {
+        l = new THREE.SpotLight(col, e.I, 0, Math.min(e.half, Math.PI / 2 - 0.002), e.pen, 2);
+        l.shadow.camera.near = e.near;
+        l.shadow.focus = e.half > 1.2 ? 0.86 : 1;
+        const t = new THREE.Object3D(); head.add(t); l.target = t;
+    }
+    l.castShadow = S2.shadowN < 10;
+    if (l.castShadow) {
+        S2.shadowN++;
+        l.shadow.mapSize.set(1024, 1024);
+        l.shadow.bias = -0.0003; l.shadow.normalBias = 0.015;
+        l.shadow.camera.far = 40;
+    }
+    head.add(l);
+    return { light: l, head, e, base: new THREE.Vector3(0, base.y, base.z + e.z), seed: idx * 37 + 1 };
+}
+// 발광체 안의 한 점 (u,v,w ∈ [0,1))
+function s2Offset(e, u, v, w) {
+    if (e.shape === 'rect') return new THREE.Vector3((u - 0.5) * e.w, (v - 0.5) * e.h, 0);
+    if (e.shape === 'disk') { const r = e.r * Math.sqrt(u), a = 2 * Math.PI * v; return new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), 0); }
+    const z = 2 * u - 1, a = 2 * Math.PI * v, rr = Math.sqrt(1 - z * z), r = e.r * Math.cbrt(w);
+    return new THREE.Vector3(r * rr * Math.cos(a), r * rr * Math.sin(a), r * z);
+}
+function s2Jitter(n) {
+    const fwd = new THREE.Vector3(0, 0, 1);
+    S2.emitters.forEach(em => {
+        const i = n + em.seed;
+        const p = em.base.clone().add(s2Offset(em.e, s2Halton(i, 2), s2Halton(i, 3), s2Halton(i, 5)));
+        em.light.position.copy(p);
+        if (em.light.target) em.light.target.position.copy(p).add(fwd);
+    });
+}
+
+// ───────── 씬 구성 ─────────
+function s2Build() {
+    if (!S2) return;
+    const f = ensure3D(currentScene()), st = s2St();
+    const sc = S2.scene;
+    if (S2.world) sc.remove(S2.world);
+    const W = new THREE.Group(); S2.world = W; sc.add(W);
+    S2.emitters = []; S2.lightsInfo = []; S2.occ = []; S2.recv = []; S2.shadowN = 0; S2.items = {};
+    // 방 (벽은 안쪽 면만 보이게 → 밖에서 보면 투명)
+    const wallHex = { black: 0x161616, grey: 0x6f6f6f, white: 0xd9d9d9 }[st.wall] || 0x6f6f6f;
+    const floorM = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x4a4a4a).convertSRGBToLinear(), roughness: 0.85, side: THREE.DoubleSide });
+    const wallM = new THREE.MeshStandardMaterial({ color: new THREE.Color(wallHex).convertSRGBToLinear(), roughness: 0.95 });
+    const rooms = f.rooms.length ? f.rooms : [{ x: 0, y: 0, w: 8, h: 6 }];
+    rooms.forEach(r => {
+        const pts = r.type === 'poly'
+            ? r.pts.map(p => new THREE.Vector2(r.x + p.x, r.y + p.y))
+            : [new THREE.Vector2(r.x, r.y), new THREE.Vector2(r.x + r.w, r.y), new THREE.Vector2(r.x + r.w, r.y + r.h), new THREE.Vector2(r.x, r.y + r.h)];
+        const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts)), floorM);
+        fl.rotation.x = Math.PI / 2; fl.receiveShadow = true;
+        W.add(fl); S2.recv.push(fl);
+        let cx = 0, cz = 0; pts.forEach(p => { cx += p.x; cz += p.y; }); cx /= pts.length; cz /= pts.length;
+        for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length], len = a.distanceTo(b);
+            if (len < 0.05) continue;
+            const w = new THREE.Mesh(new THREE.PlaneGeometry(len, f.ceilH), wallM);
+            const mx = (a.x + b.x) / 2, mz = (a.y + b.y) / 2;
+            w.position.set(mx, f.ceilH / 2, mz);
+            // 법선이 방 안쪽(중심 쪽)을 보도록
+            let nx = -(b.y - a.y), nz = b.x - a.x;
+            if (nx * (cx - mx) + nz * (cz - mz) < 0) { nx = -nx; nz = -nz; }
+            w.rotation.y = Math.atan2(nx, nz);
+            w.receiveShadow = true; W.add(w); S2.recv.push(w);
+        }
+    });
+    // 장비
+    const bgRig = typeof buildBackdropRig === 'function' ? buildBackdropRig(f) : null;
+    if (bgRig) {
+        bgRig.mesh.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+        W.add(bgRig.mesh); S2.occ.push(bgRig.mesh);
+    }
+    const keepSim = lightSimOn; lightSimOn = false;              // 3D 탭용 스포트라이트는 만들지 않음
+    let li = 0;
+    try {
+        for (const [fid, it] of Object.entries(f.items)) {
+            if (bgRig && bgRig.skip && bgRig.skip.has(fid)) continue;
+            const eq = EQUIPMENT.find(e => e.id === it.eqId);
+            if (!eq) continue;
+            const isLit = eq.cat === 'LIT';
+            let src = it;
+            if (isLit) {
+                const dk = s2DifKey(eq, it);
+                const keep = ((it.lt && it.lt.dif) || 'auto') === 'auto' && dk === 'none';
+                if (!keep) src = s2NoMod(it);                     // 확산은 2.0 이 직접 그림
+            }
+            const m = buildItemMesh(eq, src);
+            m.position.set(it.x, 0, it.y);
+            W.add(m); S2.occ.push(m); S2.items[fid] = m;
+            if (isLit) {
+                const info = { fid, it, eq, col: S2_LCOLS[li % S2_LCOLS.length], emitters: [], glows: [] };
+                li++;
+                S2.lightsInfo.push(info);
+                const head = m.getObjectByName('head_LIT');
+                if (head && !(it.lt && it.lt.on === false)) {
+                    const base = head.userData.emit || { y: 0.1, z: 0.1 };
+                    const col = cctColor(lightCCT(eq, it));
+                    s2Emitters(eq, it).forEach(e => {
+                        const glow = s2EmitVisual(head, e, base, col);
+                        const em = s2MakeLight(head, e, base, col, S2.emitters.length);
+                        em.info = info; em.own = fid; em.glow = glow;
+                        S2.emitters.push(em); info.emitters.push(em);
+                    });
+                }
+            }
+            m.traverse(o => {
+                // 3D 탭용 보조 표시(발자국 링 등)는 숨김
+                if (o.isMesh && o.material && o.material.isMeshBasicMaterial && !o.userData.s2emit) o.visible = false;
+                if (o.isMesh) { o.userData.s2own = fid; if (!o.userData.s2emit) { o.castShadow = true; o.receiveShadow = true; } else o.castShadow = false; } });
+        }
+    } finally { lightSimOn = keepSim; }
+    // 피사체
+    const skinM = st.skin === 'grey'
+        ? new THREE.MeshStandardMaterial({ color: new THREE.Color(0x777777).convertSRGBToLinear(), roughness: 0.9 })
+        : new THREE.MeshStandardMaterial({ color: new THREE.Color(0xc79c80).convertSRGBToLinear(), roughness: 0.55 });
+    (f.subjects || []).forEach(sj => {
+        const g = subjectMesh(sj);
+        g.position.set(sj.x, 0, sj.y);
+        const drop = [];
+        g.traverse(o => {
+            if (o.isLine || (o.isMesh && o.material && o.material.isMeshBasicMaterial)) drop.push(o);
+            else if (o.isMesh) { o.material = skinM; o.castShadow = o.receiveShadow = true; o.userData.s2own = 's:' + sj.id; }
+        });
+        drop.forEach(o => o.parent && o.parent.remove(o));
+        W.add(g); S2.occ.push(g);
+    });
+    // 그레이볼 (18% 반사) — 피사체 옆, 얼굴 높이
+    const tgt = simTarget(f);
+    if (st.ball && tgt) {
+        const a = subjectAim(tgt), yaw = -(tgt.rot || 0) * Math.PI / 180;
+        const side = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.09, 48, 32),
+            new THREE.MeshStandardMaterial({ color: new THREE.Color(0x777777).convertSRGBToLinear(), roughness: 0.75 }));
+        ball.position.set(a.x, a.y, a.z).addScaledVector(side, -0.5);
+        ball.castShadow = ball.receiveShadow = true; W.add(ball); S2.occ.push(ball);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, a.y - 0.09, 8), M.aluDk());
+        pole.position.set(ball.position.x, (a.y - 0.09) / 2, ball.position.z); W.add(pole);
+    }
+    S2.hemi.intensity = simExpo().amb;
+    // 가림 계산용 메시 목록 (발광면·반투명 천 제외)
+    S2.occMeshes = [];
+    S2.world.updateMatrixWorld(true);
+    S2.occ.forEach(o => o.traverse(x => { if (x.isMesh && x.visible && !x.userData.s2emit) S2.occMeshes.push(x); }));
+    S2.pickMeshes = S2.occMeshes.concat(S2.recv);
+    s2Reset(true);
+    s2RenderSide();
+}
+function s2Retint() {                    // 디머·색온도만 바뀔 때 (다시 짓지 않음)
+    if (!S2) return;
+    S2.lightsInfo.forEach(info => {
+        if (!info.emitters.length) return;
+        const fresh = s2Emitters(info.eq, info.it), col = cctColor(lightCCT(info.eq, info.it));
+        info.emitters.forEach((em, i) => {
+            const e = fresh[i]; if (!e) return;
+            em.e.I = e.I; em.light.intensity = e.I; em.light.color.copy(col);
+            if (em.glow) em.glow.material.color.copy(col).multiplyScalar(s2EmitLum(em.e));
+        });
+    });
+    s2Reset();
+}
+
+// ───────── 렌더 (누적) ─────────
+function s2Init() {
+    if (S2) return true;
+    if (typeof THREE === 'undefined') return false;
+    const canvas = document.getElementById('s2-canvas');
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
+    } catch (err) { console.warn('2.0 렌더러 초기화 실패', err); return false; }
+    renderer.physicallyCorrectLights = true;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x404040, 20);
+    scene.add(hemi);
+    const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 200);
+    const mk = depth => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: depth,
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+    const blend = new THREE.ShaderMaterial({
+        uniforms: { tPrev: { value: null }, tNew: { value: null }, w: { value: 1 } }, vertexShader: VS,
+        fragmentShader: 'uniform sampler2D tPrev; uniform sampler2D tNew; uniform float w; varying vec2 vUv;'
+            + 'void main(){ gl_FragColor = mix(texture2D(tPrev, vUv), texture2D(tNew, vUv), w); }',
+        depthTest: false, depthWrite: false });
+    const hex = h => { const c = new THREE.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
+    const pick = (arr, v) => arr.map((h, i) => i === 0 ? `vec3 c=${hex(h)};` : `if(${v}>=${i}.0) c=${hex(h)};`).join('');
+    const display = new THREE.ShaderMaterial({
+        uniforms: { tAcc: { value: null }, uExp: { value: 1 }, uMode: { value: 0 }, uRef: { value: 100 } },
+        vertexShader: VS, extensions: { derivatives: true },
+        fragmentShader: `uniform sampler2D tAcc; uniform float uExp; uniform int uMode; uniform float uRef; varying vec2 vUv;
+            vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+            vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,vec3(0.0)), vec3(1.0/2.4))-0.055, step(vec3(0.0031308), c)); }
+            vec3 luxBand(float b){ ${pick(S2_LUX_BANDS, 'b')} return c; }
+            vec3 stopCol(float s){ ${pick(S2_STOP_COLS, 's')} return c; }
+            void main(){
+                vec3 c = texture2D(tAcc, vUv).rgb;
+                if (uMode == 0) { gl_FragColor = vec4(srgb(aces(c * uExp)), 1.0); return; }
+                float Y = dot(c, vec3(0.2126, 0.7152, 0.0722));
+                if (Y <= 0.0) { gl_FragColor = vec4(0.03, 0.03, 0.04, 1.0); return; }
+                float E = 3.14159265 * Y;
+                float l = (uMode == 1) ? log2(max(E, 1e-3) / 25.0) + 1.0 : log2(max(E, 1e-3) / uRef) + 4.5;
+                vec3 col = (uMode == 1) ? luxBand(floor(clamp(l, 0.0, 8.0))) : stopCol(floor(clamp(l, 0.0, 6.0)));
+                float f = fract(l), fw = max(fwidth(l), 1e-4);
+                float edge = 1.0 - smoothstep(0.0, fw * 1.4, min(f, 1.0 - f));
+                col = mix(col, col * 0.45, edge * 0.85);
+                gl_FragColor = vec4(col, 1.0);
+            }`,
+        depthTest: false, depthWrite: false });
+    const quadScene = new THREE.Scene();
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blend); quad.frustumCulled = false; quadScene.add(quad);
+    const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    S2 = { renderer, scene, hemi, cam, rtS: mk(true), accA: mk(false), accB: mk(false), quad, quadScene, quadCam,
+           blend, display, white, n: 0, active: false, world: null, emitters: [], lightsInfo: [], probes: [],
+           occMeshes: [], pickMeshes: [], recv: [],
+           orbit: { tx: 3, ty: 1.2, tz: 3, dist: 7, theta: -0.6, phi: 1.1 }, framed: null, meter: null };
+    s2Bind(canvas);
+    if (typeof ResizeObserver === 'function') {
+        S2.ro = new ResizeObserver(() => { if (S2.active) s2Resize(); });
+        S2.ro.observe(document.getElementById('sim2-wrap'));
+    }
+    window.addEventListener('resize', () => { if (S2 && S2.active) s2Resize(); });
+    return true;
+}
+function s2Resize() {
+    if (!S2) return;
+    const wrap = document.getElementById('sim2-wrap');
+    const W = wrap.clientWidth || 900, H = wrap.clientHeight || 600;
+    const pr = Math.min(devicePixelRatio || 1, 1.5);
+    S2.renderer.setPixelRatio(pr);
+    S2.renderer.setSize(W, H, false);
+    [S2.rtS, S2.accA, S2.accB].forEach(rt => rt.setSize(Math.round(W * pr), Math.round(H * pr)));
+    S2.cam.aspect = W / H;
+    s2Reset(false);
+}
+function s2Reset(meterToo) { if (!S2) return; S2.n = 0; if (meterToo !== false) S2.meterDue = true; }
+function s2Camera() {
+    const st = s2St(), c = S2.cam;
+    const [camFid, camIt] = activeCam();
+    // 촬영 카메라 시점에선 그 카메라 본체가 화면을 가리지 않게 숨김
+    Object.entries(S2.items || {}).forEach(([fid, m]) => { m.visible = !(st.view === 'cam' && camIt && fid === camFid); });
+    if (st.view === 'cam') {
+        const it = activeCam()[1];
+        if (it) {
+            const d = camDir(it), fl = it.focal || focalMM || 35, ey = camEyeY(it);
+            c.position.set(it.x, ey, it.y);
+            c.lookAt(it.x + d.x, ey + d.y, it.y + d.z);
+            const hf = 2 * Math.atan(18 / fl);
+            c.fov = 2 * Math.atan(Math.tan(hf / 2) / c.aspect) * 180 / Math.PI;
+            c.updateProjectionMatrix();
+            return;
+        }
+    }
+    const o = S2.orbit;
+    c.fov = 40;
+    c.position.set(o.tx + o.dist * Math.sin(o.phi) * Math.sin(o.theta), o.ty + o.dist * Math.cos(o.phi),
+                   o.tz + o.dist * Math.sin(o.phi) * Math.cos(o.theta));
+    c.lookAt(o.tx, o.ty, o.tz);
+    c.updateProjectionMatrix();
+}
+function s2Sample() {
+    const r = S2.renderer, st = s2St();
+    s2Jitter(S2.n);
+    S2.scene.overrideMaterial = st.mode === 'real' ? null : S2.white;
+    r.setRenderTarget(S2.rtS);
+    r.render(S2.scene, S2.cam);
+    S2.quad.material = S2.blend;
+    S2.blend.uniforms.tPrev.value = S2.accA.texture;
+    S2.blend.uniforms.tNew.value = S2.rtS.texture;
+    S2.blend.uniforms.w.value = 1 / (S2.n + 1);
+    r.setRenderTarget(S2.accB);
+    r.render(S2.quadScene, S2.quadCam);
+    const t = S2.accA; S2.accA = S2.accB; S2.accB = t;
+    S2.n++;
+}
+function s2Ap() { const c = activeCam()[1]; return (c && c.fstop) || s2St().ap || 4; }
+function s2Exposure() {
+    const ex = simExpo(), st = s2St();
+    const t = simSecs(ex.sh), N = s2Ap();
+    // 18% 회색이 적정 노출일 때 화면 중간 밝기가 되도록 (입사광 노출계 C=250)
+    return { k: Math.PI * t * ex.iso / (250 * N * N) * Math.pow(2, st.ev || 0), t, N, iso: ex.iso };
+}
+function s2Present() {
+    const r = S2.renderer, st = s2St();
+    S2.quad.material = S2.display;
+    S2.display.uniforms.tAcc.value = S2.accA.texture;
+    S2.display.uniforms.uExp.value = s2Exposure().k;
+    S2.display.uniforms.uMode.value = st.mode === 'lux' ? 1 : st.mode === 'stop' ? 2 : 0;
+    S2.display.uniforms.uRef.value = Math.max(1, (S2.meter && S2.meter.face) || 100);
+    r.setRenderTarget(null);
+    r.render(S2.quadScene, S2.quadCam);
+}
+function s2Loop() {
+    if (!S2 || !S2.active) return;
+    requestAnimationFrame(s2Loop);
+    if (currentScene().mode !== 'sim2') { S2.active = false; return; }
+    if (S2.n === 0) s2Camera();
+    if (S2.n < S2_MAX) {
+        const per = S2.n < 8 ? 1 : 2;          // 처음엔 빠르게 반응, 이후 프레임당 2샘플
+        for (let i = 0; i < per && S2.n < S2_MAX; i++) s2Sample();
+        s2Present();
+        const p = Math.round(S2.n / S2_MAX * 100);
+        const bar = document.getElementById('s2-prog-bar'); if (bar) bar.style.width = p + '%';
+        const tx = document.getElementById('s2-prog-t'); if (tx) tx.textContent = p < 100 ? `정밀도 ${p}%` : '정밀 렌더 완료';
+    } else if (S2.presentDue) { S2.presentDue = false; s2Present(); }
+    if (S2.meterDue && S2.n >= 2) { S2.meterDue = false; s2Measure(); }
+    s2Pins();
+}
+
+// ───────── 측광 (CPU: 면광원을 나눠 적분 + 가림 검사) ─────────
+function s2LuxAt(p, n) {
+    const ray = new THREE.Raycaster(), q = new THREE.Quaternion(), ax = new THREE.Vector3();
+    const per = new Map();
+    S2.emitters.forEach(em => {
+        const e = em.e;
+        em.head.getWorldQuaternion(q);
+        ax.set(0, 0, 1).applyQuaternion(q);
+        const big = (e.shape === 'rect' && e.w * e.h > 0.05) || (e.shape !== 'rect' && e.r > 0.15);
+        const K = e.shape === 'sphere' ? 14 : big ? 16 : 5;
+        let sum = 0;
+        for (let i = 1; i <= K; i++) {
+            const lp = em.head.localToWorld(em.base.clone().add(s2Offset(e, s2Halton(i, 2), s2Halton(i, 3), s2Halton(i, 5))));
+            const v = lp.clone().sub(p); const d = v.length(); if (d < 1e-3) continue; v.divideScalar(d);
+            const ci = n.dot(v); if (ci <= 0) continue;
+            const fo = e.shape === 'sphere' ? 1 : s2Falloff(e.half, e.pen, -ax.dot(v));
+            if (fo <= 0) continue;
+            ray.set(p.clone().addScaledVector(n, 0.012), v); ray.far = Math.max(0, d - 0.03);
+            // 자기 장비(헤드·소프트박스·천)는 가림으로 보지 않음
+            if (ray.intersectObjects(S2.occMeshes, false).some(h => h.object.userData.s2own !== em.own)) continue;
+            sum += e.I * fo * ci / (d * d);
+        }
+        per.set(em.info, (per.get(em.info) || 0) + sum / K);
+    });
+    let tot = simExpo().amb;
+    per.forEach(v => { tot += v; });
+    return { per, tot };
+}
+function s2Measure() {
+    const f = ensure3D(currentScene()), sj = simTarget(f);
+    S2.meter = null;
+    S2.world && S2.world.updateMatrixWorld(true);
+    if (sj) {
+        const pts = simPoints(sj).map(P => Object.assign({ name: P.name, p: P.p, n: P.n }, s2LuxAt(P.p, P.n)));
+        // 배경: 카메라 → 얼굴 방향으로 쭉 간 벽
+        let bg = null;
+        const c = activeCam()[1];
+        const camPos = c ? new THREE.Vector3(c.x, camEyeY(c), c.y) : S2.cam.position.clone();
+        const dir = pts[0].p.clone().sub(camPos).normalize();
+        const ray = new THREE.Raycaster(pts[0].p.clone().addScaledVector(dir, 0.4), dir, 0, 50);
+        const hit = ray.intersectObjects(S2.recv, false)[0];
+        if (hit) { const nrm = dir.clone().negate(); bg = Object.assign({ name: '배경', p: hit.point, n: nrm }, s2LuxAt(hit.point, nrm)); }
+        // 혼합 색온도 (미레드 가중 평균)
+        let wsum = 0, msum = 0;
+        pts[0].per.forEach((v, info) => { wsum += v; msum += v * 1e6 / lightCCT(info.eq, info.it); });
+        S2.meter = { pts, bg, face: pts[0].tot, cct: wsum > 0 ? Math.round(1e6 / (msum / wsum) / 10) * 10 : null };
+    }
+    S2.probes.forEach(pr => { pr.tot = s2LuxAt(pr.p, pr.n).tot; });
+    if (s2St().mode === 'stop') S2.presentDue = true;
+    s2RenderMeter();
+    s2RenderLightStats();
+}
+// 광원의 '겉보기 크기' — 얼굴에서 본 발광면의 각도. 클수록 부드러운 빛
+function s2Apparent(info, at) {
+    let best = 0;
+    info.emitters.forEach(em => {
+        const e = em.e, sz = e.shape === 'rect' ? Math.max(e.w, e.h) : 2 * e.r;
+        const d = em.head.localToWorld(em.base.clone()).distanceTo(at);
+        best = Math.max(best, 2 * Math.atan(sz / 2 / Math.max(d, 0.05)) * 180 / Math.PI);
+    });
+    return best;
+}
+
+// ───────── 화면 (패널·핀) ─────────
+function s2RenderMeter() {
+    const el = document.getElementById('s2-meter');
+    if (!el) return;
+    const m = S2.meter, ex = s2Exposure();
+    if (!m) {
+        el.innerHTML = '<div class="s2-empty-m">👤 피사체가 없습니다<br><span>3D 탭 카메라 패널의 <b>피사체 추가</b>를 누르면 얼굴 조도를 잽니다</span></div>';
+        return;
+    }
+    const face = m.face, need = 250 * ex.N * ex.N / (ex.t * ex.iso);
+    const diff = Math.log2(Math.max(face, 0.01) / need);
+    const recN = Math.sqrt(face * ex.t * ex.iso / 250);
+    const l = m.pts[1].tot, r = m.pts[2].tot, hi = Math.max(l, r), lo = Math.max(0.1, Math.min(l, r));
+    const sd = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1);
+    const rel = v => Math.log2(Math.max(v, 0.01) / Math.max(face, 0.01));
+    const ev100 = Math.log2(Math.max(face, 0.01) / 2.5);
+    const parts = [];
+    m.pts[0].per.forEach((v, info) => parts.push([info, v]));
+    const max = Math.max(face, 1), amb = simExpo().amb;
+    el.innerHTML = `
+      <div class="s2-m-top"><div><small>얼굴 조도</small><b>${simFmt(face)}</b><em>lux</em></div>
+        <div class="s2-m-ev"><small>EV100</small><b>${ev100.toFixed(1)}</b></div></div>
+      <div class="s2-m-exp">권장 <b>${recN < FSTOPS[0] * 0.9 ? 'F' + FSTOPS[0] + ' 이하' : 'F' + simNearestStop(recN)}</b>
+        <span>· 지금 F${ex.N}이면 <b class="${Math.abs(diff) > 1 ? 's2-warn' : 's2-ok'}">${sd(diff)} stop</b></span></div>
+      <div class="s2-m-grid">
+        <div><small>밝은 뺨 : 어두운 뺨</small><b>${(hi / lo).toFixed(1)} : 1</b><span>${Math.log2(hi / lo).toFixed(1)} stop 차이</span></div>
+        <div><small>배경 (얼굴 대비)</small><b>${m.bg ? sd(rel(m.bg.tot)) + ' st' : '–'}</b><span>${m.bg ? simFmt(m.bg.tot) + ' lux' : '벽 없음'}</span></div>
+        <div><small>헤어 (머리 윗뒤)</small><b>${sd(rel(m.pts[3].tot))} st</b><span>${simFmt(m.pts[3].tot)} lux</span></div>
+        <div><small>혼합 색온도</small><b>${m.cct ? m.cct.toLocaleString('ko-KR') + 'K' : '–'}</b><span>얼굴에 닿는 빛 기준</span></div>
+      </div>
+      <div class="s2-m-bars">${parts.map(([info, v]) => `<div><i style="background:${info.col}"></i><span>${escapeHtmlSim(dispName(info.eq))}</span>
+        <em><u style="width:${Math.min(100, v / max * 100).toFixed(1)}%;background:${info.col}"></u></em><b>${simFmt(v)}</b></div>`).join('')}
+        <div class="s2-amb"><i></i><span>환경광</span><em><u style="width:${Math.min(100, amb / max * 100).toFixed(1)}%"></u></em><b>${simFmt(amb)}</b></div></div>`;
+}
+function s2RenderLightStats() {
+    if (!S2 || !S2.meter) return;
+    const face = S2.meter.pts[0];
+    S2.lightsInfo.forEach(info => {
+        const card = document.querySelector(`#s2-lights [data-k="${info.fid}"]`);
+        if (!card) return;
+        const v = face.per.get(info) || 0;
+        const em = card.querySelector('.s2-lh em');
+        if (em) em.textContent = info.emitters.length ? simFmt(v) + ' lx' : '꺼짐';
+        const el = card.querySelector('.s2-lmeta');
+        if (!el || !info.emitters.length) return;
+        const ap = s2Apparent(info, face.p);
+        const q = ap < 8 ? '하드 라이트' : ap < 25 ? '세미 소프트' : '소프트 라이트';
+        const last = info.emitters[info.emitters.length - 1];
+        const d = last.head.localToWorld(last.base.clone()).distanceTo(face.p);
+        const pen = 2 * Math.tan(ap * Math.PI / 360) * 30;     // 코 그림자 경계폭(mm) — 코 높이 3cm 기준
+        el.innerHTML = `얼굴에서 본 광원 크기 <b>${ap.toFixed(0)}°</b> · ${q}<br>코 그림자 경계 약 <b>${pen.toFixed(0)}mm</b> · 발광면까지 ${d.toFixed(2)}m`;
+    });
+}
+function s2RenderSide() {
+    const st = s2St(), ex = simExpo();
+    const opt = (arr, cur, fmt) => arr.map(v => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${fmt ? fmt(v) : v}</option>`).join('');
+    const g = id => document.getElementById(id);
+    g('s2-iso').innerHTML = opt(SIM_ISOS, ex.iso);
+    g('s2-sh').innerHTML = opt(SIM_SHUTTERS, ex.sh);
+    g('s2-ap').innerHTML = opt(FSTOPS, s2Ap(), v => 'F' + v);
+    g('s2-ev').innerHTML = opt(S2_EVS, st.ev || 0, v => (v > 0 ? '+' : '') + v + ' EV');
+    g('s2-amb').value = ex.amb; g('s2-amb-v').textContent = ex.amb + ' lux';
+    g('s2-ball').checked = !!st.ball;
+    [['s2-mode', st.mode], ['s2-view', st.view], ['s2-wall', st.wall], ['s2-skin', st.skin]].forEach(([id, v]) =>
+        document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v)));
+    const ro = isViewOnly() ? ' disabled' : '';
+    const list = g('s2-lights');
+    g('s2-lcount').textContent = S2 && S2.lightsInfo.length ? S2.lightsInfo.length + '대' : '';
+    if (!S2 || !S2.lightsInfo.length) {
+        list.innerHTML = '<div class="s2-empty-m">조명이 없습니다<br><span>배치도에서 조명(LIT)을 놓으면 여기서 광량·확산을 조절합니다</span></div>';
+    } else {
+        if (st.sel !== null && !S2.lightsInfo.some(i => i.fid === st.sel)) st.sel = S2.lightsInfo[0].fid;
+        list.innerHTML = S2.lightsInfo.map(info => {
+            const { it, eq } = info, L = it.lt || {}, P = photoOf(eq), dk = s2DifKey(eq, it), D = S2_DIFFS[dk];
+            const open = info.fid === st.sel, off = L.on === false;
+            const auto = (L.dif || 'auto') === 'auto';
+            const difSel = Object.entries(S2_DIFFS).map(([k, d]) => `<option value="${k}"${(L.dif || 'auto') === k ? ' selected' : ''}>${d.name}${k === 'auto' ? ' → ' + (dk === 'none' && modOptics(it) ? modOptics(it).name : S2_DIFFS[dk].name) : ''}</option>`).join('');
+            const sizeNow = L.sbSize || (s2ModSpec(it) || {}).w || (D.kind === 'lantern' ? 0.65 : 0.9);
+            const row = (lab, val, inp) => `<label class="s2-sl"><span>${lab}<b>${val}</b></span>${inp}</label>`;
+            const rng = (p, mn, mx, stp, v) => `<input type="range" data-p="${p}" min="${mn}" max="${mx}" step="${stp}" value="${v}"${ro}>`;
+            const lvl = P.flash ? row('출력', '1/' + Math.pow(2, L.pw || 0), rng('dim', 0, 7, 1, 7 - (L.pw || 0)))
+                                : row('디머', (L.dim == null ? 100 : L.dim) + '%', rng('dim', 1, 100, 1, L.dim == null ? 100 : L.dim));
+            const cctR = P.cct[0] === P.cct[1] ? `<div class="s2-fix">색온도 ${P.cct[0]}K 고정 장비</div>`
+                : row('색온도', lightCCT(eq, it) + 'K', rng('cct', P.cct[0], P.cct[1], 100, lightCCT(eq, it)));
+            let extra = '';
+            if (D.kind === 'box' || D.kind === 'lantern') {
+                const has = S2_SIZES.some(v => Math.abs(v - sizeNow) < 0.01);
+                extra += `<label class="s2-f"><span>크기</span><select data-p="sbSize"${ro}>${S2_SIZES.map(v => `<option value="${v}"${Math.abs(v - sizeNow) < 0.01 ? ' selected' : ''}>${Math.round(v * 100)}cm</option>`).join('')}${has ? '' : `<option selected value="${sizeNow}">${Math.round(sizeNow * 100)}cm (조립)</option>`}</select></label>`;
+            }
+            if (D.kind === 'frame') extra += row('천까지 거리', (L.fdist || 0.6).toFixed(2) + 'm', rng('fdist', 0.2, 2, 0.05, L.fdist || 0.6));
+            if (!D.kind && P.ref < 100) {
+                const O = lightOptics(eq, auto ? it : s2NoMod(it));
+                extra += row('빔각', Math.round(O.beam) + '°', rng('beam', O.min, O.max, 1, O.beam));
+            }
+            const tag = D.kind ? D.name : (auto && modOptics(it) ? modOptics(it).name : '직광');
+            const lux1m = info.emitters.reduce((a, em) => a + em.e.I, 0);
+            return `<div class="s2-l${open ? ' open' : ''}${off ? ' off' : ''}" data-k="${escapeHtmlSim(info.fid)}">
+              <div class="s2-lh"><i style="background:${info.col};color:${info.col}"></i><b>${escapeHtmlSim(dispName(eq))}</b><span>${escapeHtmlSim(tag)}</span><em>${off ? '꺼짐' : '–'}</em>
+                <button class="s2-pw" title="켜기/끄기"${ro}>${off ? '○' : '●'}</button></div>
+              ${open ? `<div class="s2-lb">
+                <label class="s2-f"><span>확산</span><select data-p="dif"${ro}>${difSel}</select></label>
+                ${extra}${lvl}${cctR}
+                ${row('틸트', (L.tilt || 0) + '°', rng('tilt', -90, 60, 1, L.tilt || 0))}
+                <div class="s2-lmeta">${off ? '꺼져 있습니다' : '측광 중…'}</div>
+                <div class="s2-lbtn"><button class="s2-aim"${ro}>🎯 얼굴 조준</button>
+                  <span>정면 1m ${simFmt(lux1m)} lux</span></div>
+                ${P.src !== 'spec' ? '<div class="s2-est">추정 스펙 — 제조사 측광표 확인 필요</div>' : ''}
+              </div>` : ''}</div>`;
+        }).join('');
+    }
+    s2Legend();
+    s2RenderLightStats();
+}
+function s2Legend() {
+    const el = document.getElementById('s2-legend'), st = s2St();
+    if (!el) return;
+    if (st.mode === 'real') { el.style.display = 'none'; return; }
+    el.style.display = 'flex';
+    if (st.mode === 'lux') {
+        const t = ['<25', '25', '50', '100', '200', '400', '800', '1.6k', '3.2k+'];
+        el.innerHTML = '<small>조도 lux</small>' + S2_LUX_BANDS.map((c, i) => `<div><i style="background:${c}"></i><span>${t[i]}</span></div>`).join('');
+    } else {
+        const t = ['−4', '−3', '−2', '−1', '얼굴', '+1', '+2'];
+        el.innerHTML = '<small>얼굴 대비 stop</small>' + S2_STOP_COLS.map((c, i) => `<div><i style="background:${c}"></i><span>${t[i]}</span></div>`).join('');
+    }
+}
+function s2Pins() {
+    const box = document.getElementById('s2-pins');
+    if (!box || !S2) return;
+    const wrap = document.getElementById('sim2-wrap'), W = wrap.clientWidth, H = wrap.clientHeight;
+    const face = S2.meter ? S2.meter.face : null;
+    const rel = v => { const s = Math.log2(Math.max(v, 0.01) / face); return ` <em>${s >= 0 ? '+' : '−'}${Math.abs(s).toFixed(1)}</em>`; };
+    const pins = [];
+    if (S2.meter) {
+        pins.push({ p: S2.meter.pts[0].p, t: '얼굴 ' + simFmt(S2.meter.face), cls: 'face' });
+        if (S2.meter.bg) pins.push({ p: S2.meter.bg.p, t: '배경 ' + simFmt(S2.meter.bg.tot) + rel(S2.meter.bg.tot), cls: 'bg' });
+    }
+    S2.probes.forEach((pr, i) => pins.push({ p: pr.p, t: pr.tot == null ? '…' : simFmt(pr.tot) + (face ? rel(pr.tot) : ''), cls: 'probe', i }));
+    const key = pins.map(p => p.t).join('|');
+    if (box.dataset.key !== key) {
+        box.dataset.key = key;
+        box.innerHTML = pins.map(p => `<div class="s2-pin ${p.cls}"${p.i != null ? ` data-i="${p.i}"` : ''}>${p.t}<span> lx</span>${p.i != null ? '<button title="지우기">×</button>' : ''}</div>`).join('');
+    }
+    S2.cam.updateMatrixWorld();
+    [...box.children].forEach((el, i) => {
+        if (!pins[i]) return;
+        const v = pins[i].p.clone().project(S2.cam);
+        const vis = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        el.style.display = vis ? 'block' : 'none';
+        el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px, ${((1 - v.y) / 2 * H).toFixed(1)}px)`;
+    });
+}
+
+// ───────── 입력 ─────────
+function s2Bind(canvas) {
+    let mode = null, lx = 0, ly = 0, moved = 0;
+    const pts = new Map(); let pinch = null;
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', e => {
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2) { const a = [...pts.values()]; pinch = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+        mode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rot'; lx = e.clientX; ly = e.clientY; moved = 0;
+    });
+    canvas.addEventListener('pointermove', e => {
+        if (!mode) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const st = s2St(), o = S2.orbit;
+        if (pts.size === 2 && pinch) {
+            const a = [...pts.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+            o.dist = Math.max(1, Math.min(40, o.dist * pinch / Math.max(d, 1))); pinch = d; moved = 99; s2Reset(false); return;
+        }
+        const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+        moved += Math.abs(dx) + Math.abs(dy);
+        if (moved < 4) return;
+        if (st.view !== 'orbit') s2SetOpt('s2-view', 'orbit');
+        if (mode === 'rot') { o.theta -= dx * 0.006; o.phi = Math.max(0.06, Math.min(1.52, o.phi - dy * 0.005)); }
+        else {
+            const k = o.dist * 0.0016, c = Math.cos(o.theta), s = Math.sin(o.theta);
+            o.tx -= dx * c * k; o.tz += dx * s * k; o.ty = Math.max(0, o.ty + dy * k);
+        }
+        s2Reset(false);
+    });
+    const up = e => {
+        pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+        if (mode && moved < 4 && e.type === 'pointerup' && e.button === 0) s2AddProbe(e);
+        if (!pts.size) mode = null;
+    };
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (s2St().view !== 'orbit') s2SetOpt('s2-view', 'orbit');
+        S2.orbit.dist = Math.max(1, Math.min(40, S2.orbit.dist * (1 + Math.sign(e.deltaY) * 0.1))); s2Reset(false);
+    }, { passive: false });
+    const side = document.getElementById('s2-side');
+    side.addEventListener('click', e => {
+        const seg = e.target.closest('.s2-seg button');
+        if (seg) { s2SetOpt(seg.parentElement.id, seg.dataset.v); return; }
+        const card = e.target.closest('.s2-l');
+        if (!card) return;
+        const info = S2.lightsInfo.find(i => i.fid === card.dataset.k);
+        if (e.target.closest('.s2-pw')) { s2SetLight(info, 'on'); return; }
+        if (e.target.closest('.s2-aim')) { s2Aim(info); return; }
+        if (e.target.closest('.s2-lh')) { s2St().sel = card.classList.contains('open') ? null : info.fid; saveState(); s2RenderSide(); }
+    });
+    side.addEventListener('input', e => {
+        const p = e.target.dataset && e.target.dataset.p;
+        if (!p || e.target.tagName !== 'INPUT') return;
+        const card = e.target.closest('.s2-l');
+        s2SetLight(S2.lightsInfo.find(i => i.fid === card.dataset.k), p, e.target.value, true);
+    });
+    side.addEventListener('change', e => {
+        const id = e.target.id, v = e.target.value, ex = simExpo(), st = s2St();
+        if (e.target.dataset && e.target.dataset.p) {
+            const card = e.target.closest('.s2-l');
+            s2SetLight(S2.lightsInfo.find(i => i.fid === card.dataset.k), e.target.dataset.p, v, false);
+            return;
+        }
+        if (id === 's2-iso') ex.iso = +v;
+        else if (id === 's2-sh') { ex.sh = v; saveState(); s2Build(); return; }     // 플래시 등가 광량이 셔터에 따라 바뀜
+        else if (id === 's2-ap') { const c = activeCam()[1]; if (c) c.fstop = +v; st.ap = +v; }
+        else if (id === 's2-ev') st.ev = +v;
+        else if (id === 's2-amb') { ex.amb = +v; S2.hemi.intensity = ex.amb; }
+        else if (id === 's2-ball') { st.ball = e.target.checked; saveState(); s2Build(); return; }
+        else return;
+        saveState(); s2Reset(); S2.presentDue = true; s2RenderMeter();
+    });
+    const ambEl = document.getElementById('s2-amb');
+    ambEl.addEventListener('input', () => {
+        const ex = simExpo(); ex.amb = +ambEl.value; S2.hemi.intensity = ex.amb;
+        document.getElementById('s2-amb-v').textContent = ex.amb + ' lux'; s2Reset();
+    });
+    document.getElementById('s2-top').addEventListener('click', e => {
+        const seg = e.target.closest('.s2-seg button'); if (seg) s2SetOpt(seg.parentElement.id, seg.dataset.v);
+    });
+    document.getElementById('s2-pins').addEventListener('click', e => {
+        const b = e.target.closest('.s2-pin button'); if (!b) return;
+        S2.probes.splice(+b.parentElement.dataset.i, 1); s2Pins();
+    });
+}
+function s2SetOpt(group, v) {
+    const st = s2St();
+    if (group === 's2-mode') { st.mode = v; s2Reset(false); s2Legend(); }
+    else if (group === 's2-view') {
+        st.view = v;
+        if (v === 'top') S2.orbit.phi = 0.06;
+        else if (v === 'orbit' && S2.orbit.phi < 0.1) S2.orbit.phi = 1.1;
+        if (v === 'cam' && !activeCam()[1]) setStatus('배치된 카메라가 없어 자유 시점으로 보여줍니다. 배치도에서 카메라를 놓아주세요.');
+        s2Reset(false);
+    }
+    else if (group === 's2-wall') { st.wall = v; saveState(); s2Build(); }
+    else if (group === 's2-skin') { st.skin = v; saveState(); s2Build(); }
+    saveState();
+    document.querySelectorAll(`#${group} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+let s2RebuildT = null;
+function s2SetLight(info, key, v, live) {
+    if (!info || isViewOnly()) return;
+    const it = info.it, P = photoOf(info.eq);
+    if (!it.lt) it.lt = {};
+    if (key === 'on') it.lt.on = it.lt.on === false;
+    else if (key === 'dif') { it.lt.dif = v; delete it.lt.beam; }
+    else if (key === 'dim' && P.flash) it.lt.pw = Math.max(0, Math.min(7, 7 - Math.round(+v)));
+    else if (key === 'tilt') it.lt.tilt = Math.max(-90, Math.min(60, Math.round(+v)));
+    else it.lt[key] = +v;
+    // 슬라이더 옆 숫자는 바로 갱신
+    const card = document.querySelector(`#s2-lights [data-k="${info.fid}"]`);
+    const inp = card && card.querySelector(`input[data-p="${key}"]`);
+    const lab = inp && inp.closest('.s2-sl') && inp.closest('.s2-sl').querySelector('b');
+    if (lab) lab.textContent = key === 'dim' ? (P.flash ? '1/' + Math.pow(2, it.lt.pw || 0) : it.lt.dim + '%')
+        : key === 'cct' ? it.lt.cct + 'K' : key === 'fdist' ? (+it.lt.fdist).toFixed(2) + 'm' : Math.round(+v) + '°';
+    if (key === 'dim' || key === 'cct') { s2Retint(); if (!live) { saveState(); s2RenderMeter(); } return; }
+    clearTimeout(s2RebuildT);
+    if (live) { s2RebuildT = setTimeout(s2Build, 90); return; }
+    saveState(); s2Build();
+}
+function s2Aim(info) {
+    if (!info || isViewOnly()) return;
+    const f = ensure3D(currentScene()), sj = simTarget(f), it = info.it;
+    if (!sj) { alert('피사체가 없습니다. 3D 탭에서 "👤 피사체 추가"를 먼저 눌러주세요.'); return; }
+    const a = subjectAim(sj);
+    const dx = a.x - it.x, dz = a.z - it.y, dy = a.y - ((it.h3 || 0) + 0.15);
+    it.rot = Math.round(Math.atan2(-dx, dz) * 180 / Math.PI);
+    if (!it.lt) it.lt = {};
+    it.lt.tilt = Math.max(-90, Math.min(60, Math.round(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI)));
+    saveState(); s2Build();
+    setStatus(`${dispName(info.eq)} 을(를) 피사체 얼굴 쪽으로 돌렸습니다`);
+}
+function s2AddProbe(e) {
+    const c = S2.renderer.domElement, r = c.getBoundingClientRect();
+    const v = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    const ray = new THREE.Raycaster(); ray.setFromCamera(v, S2.cam);
+    const hit = ray.intersectObjects(S2.pickMeshes, false)[0];
+    if (!hit || !hit.face) return;
+    const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+    if (n.dot(ray.ray.direction) > 0) n.negate();
+    if (S2.probes.length >= 8) S2.probes.shift();
+    const pr = { p: hit.point.clone(), n, tot: null };
+    S2.probes.push(pr);
+    pr.tot = s2LuxAt(pr.p, pr.n).tot;
+    s2Pins();
+}
+
+// ───────── 모드 진입/이탈 ─────────
+function s2Enter() {
+    const empty = document.getElementById('s2-empty');
+    if (!s2Init()) {
+        if (empty) { empty.style.display = 'flex'; empty.innerHTML = '<div>이 브라우저에서는 정밀 렌더를 쓸 수 없습니다.<br>최신 Chrome 이나 Safari 에서 열어주세요.</div>'; }
+        return;
+    }
+    const f = ensure3D(currentScene());
+    if (empty) {
+        empty.style.display = Object.keys(f.items).length ? 'none' : 'flex';
+        empty.innerHTML = '<div><b>장비를 배치해주세요</b><br>배치도에서 조명·카메라를, 3D 탭에서 피사체를 놓으면<br>여기서 실제 광량으로 비춰봅니다.</div>';
+    }
+    if (S2.framed !== state.currentScene) {
+        const sj = simTarget(f), o = S2.orbit;
+        if (sj) { o.tx = sj.x; o.tz = sj.y; o.ty = 1.2; }
+        else if (f.rooms.length) { const r = f.rooms[0]; o.tx = r.x + (r.w || 4) / 2; o.tz = r.y + (r.h || 4) / 2; }
+        o.dist = 6.5; o.theta = -0.55; o.phi = 1.12;
+        S2.framed = state.currentScene;
+    }
+    S2.probes = [];
+    const was = S2.active;
+    S2.active = true;
+    s2Resize();
+    s2Build();
+    if (!was) s2Loop();
+    const si = document.getElementById('status-info');
+    if (si) si.textContent = `씬: ${currentScene().name} [2.0 정밀 조명] · 화면을 클릭하면 그 지점의 조도를 잽니다`;
+}
+function s2Leave() { if (S2) S2.active = false; }
 
 function build3D() {
     const f = ensure3D(currentScene());

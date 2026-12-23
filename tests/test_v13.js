@@ -29,7 +29,8 @@ const bodyBox=o=>{o.updateMatrixWorld(true);const b=new THREE.Box3();
 
 console.log('=== 1. 조명 자동 빛·그림자 제거 ===');
 // 조명 시뮬(💡)을 켰을 때만 SpotLight 를 만든다 — 기본 상태에선 조명이 저절로 빛을 내지 않음
-t('SpotLight 는 조명 시뮬(옵트인)에서만', (html.match(/new THREE\.SpotLight/g)||[]).length===1 && html.includes('if (!R3 || !lightSimOn'));
+// 3D 탭: 조명 시뮬 ON 일 때만 / 2.0 Test 탭: 자기 전용 렌더러에서만 SpotLight 를 만든다
+t('SpotLight 는 조명 시뮬·2.0 탭에서만', (html.match(/new THREE\.SpotLight/g)||[]).length===2 && html.includes('if (!R3 || !lightSimOn') && html.includes('function s2MakeLight'));
 t('조명→광원 블록 제거', !html.includes('조명 → 실제 광원'));
 t('sl.target 자동 조준 제거', !html.includes('sl.target.position.set'));
 t('장면 기본 조명은 유지', html.includes('HemisphereLight')&&html.includes('DirectionalLight'));

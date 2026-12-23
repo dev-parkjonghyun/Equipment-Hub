@@ -161,7 +161,7 @@ t('레일 상단으로 이동', body.indexOf('id="mode-list"')>0 && body.indexOf
 t('씬 버튼 위에 위치', body.indexOf('id="mode-list"')<body.indexOf('<span>씬</span>'));
 t('rail-grp top 안에', body.slice(body.indexOf('rail-grp top'), body.indexOf('id="rail-cats"')).includes('id="mode-list"'));
 t('하단 도크에서 제거', !body.slice(body.indexOf('id="mode-dock"')).slice(0,400).includes('mode-list'));
-t('도크는 배치도·평면도·3D 3개', (body.match(/class="md[ "]/g)||[]).length===3, (body.match(/class="md[ "]/g)||[]).length);
+t('도크는 배치도·평면도·3D·2.0 Test 4개', (body.match(/class="md[ "]/g)||[]).length===4, (body.match(/class="md[ "]/g)||[]).length);
 t('구분선', html.includes('rail-sep'));
 A.switchMode('list');
 t('목록 버튼 활성 표시', H.store['mode-list'].classList.contains('on'));
