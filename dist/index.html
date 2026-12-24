@@ -1339,6 +1339,12 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
 .dt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dt-fig{height:210px;background:var(--bg-2);border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:16px;margin-bottom:10px}
 .dt-box{background:var(--acc-soft);border:2px solid var(--acc);border-radius:4px;max-width:100%}
+.dt-photo{position:relative;height:260px;background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+.dt-photo img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.dt-photo span{position:absolute;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(20,23,29,.82);border-radius:999px;padding:4px 10px}
+.dt-ph-w{left:10px}.dt-ph-h{right:10px}
+.dt-size.hasphoto:not(.nophoto) .dt-fig,.dt-size.hasphoto:not(.nophoto) .dt-fig-cap,.dt-size.nophoto .dt-photo,.dt-size.nophoto .dt-ph-cap{display:none}
+.dt-img-in{grid-column:1 / -1}
 .dt-no{align-self:center;font-size:14px;color:var(--danger)}
 .dt-ruler{position:relative;height:210px;background:var(--bg-2);border-radius:10px;margin:0 0 10px 46px}
 .dt-ruler small{position:absolute;left:-44px;font-size:11px;color:var(--tx-3);transform:translateY(50%)}
@@ -3975,14 +3981,14 @@ function rowToEq(r) {
         id: r.id, nick: r.nick || '', cat: r.cat, catLabel: r.cat_label || '',
         sub: r.sub || '', product: r.product || '', brand: r.brand || '',
         model: r.model || '', status: r.status || '정상',
-        loc: r.location || '', note: r.note || '', owner: r.owner || '',
+        loc: r.location || '', note: r.note || '', owner: r.owner || '', img: r.image_url || '',
     };
 }
 // 'owner'(소속 장비) 컬럼이 서버에 아직 없을 수 있다. 없으면 그것 없이 동작한다.
 let ownerColMissing = false;
 async function loadEquipmentFromServer() {
     if (!sbReady()) { eqSource = 'local'; return false; }
-    const SEL_BASE = 'id,nick,cat,cat_label,sub,product,brand,model,status,location,note,sort_order';
+    const SEL_BASE = 'id,nick,cat,cat_label,sub,product,brand,model,status,location,note,image_url,sort_order';
     try {
         let rows;
         try {                                  // owner 컬럼이 있으면 함께 읽는다
@@ -4553,10 +4559,11 @@ function applyEqEdits() {
         if (e) { if (e.nick !== undefined) eq.nick = e.nick;
                  if (e.loc !== undefined) eq.loc = e.loc;
                  if (e.status !== undefined) eq.status = e.status;
-                 if (e.note !== undefined) eq.note = e.note; }
+                 if (e.note !== undefined) eq.note = e.note;
+                 if (e.img !== undefined) eq.img = e.img; }
     });
 }
-const EQ_COL = { nick: 'nick', loc: 'location', status: 'status', note: 'note' };
+const EQ_COL = { nick: 'nick', loc: 'location', status: 'status', note: 'note', img: 'image_url' };
 function setEq(id, key, val) {
     if (isViewOnly()) return;
     const eq = EQUIPMENT.find(e => e.id === id);
@@ -13785,6 +13792,26 @@ function closeDetail() {
     if (detailFrom) { setListView(detailFrom); return; }
     document.getElementById('dt').dataset.open = '';
 }
+// ── 제품 사진: 서버 image_url(직접 넣은 주소)이 먼저, 없으면 기본 목록 ──
+const PRODUCT_IMAGES = {"CAM-001": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/0_d7c6bdb6-564a-4dbb-a80f-12ebd071d0dd.png?width=700"}, "CAM-002": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/74557_original_local_1200x1050_v3_converted.webp"}, "CAM-003": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/92650_original_local_1200x1050_v3_converted.webp"}, "CAM-004": {"u": "https://focuscamera.com/cdn/shop/files/2807547.jpg?width=700"}, "CAM-005": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/150061_original_local_1200x1050_v3_converted.webp"}, "LEN-001": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/101477_original_local_1200x1050_v3_converted.webp"}, "LEN-002": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/92317_original_local_1200x1050_v3_converted.webp"}, "LEN-003": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/101637_original_local_1200x1050_v3_converted.webp"}, "LEN-004": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/79778_original_local_1200x1050_v3_converted.webp"}, "LEN-005": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/101338_original_local_1200x1050_v3_converted.webp"}, "LEN-006": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/102462_original_local_1200x1050_v3_converted.webp"}, "AUD-001": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/82673_original_local_1200x1050_v3_converted.webp"}, "AUD-002": {"u": "https://d1ncau8tqf99kp.cloudfront.net/converted/82673_original_local_1200x1050_v3_converted.webp"}, "AUD-003": {"u": "https://edge.rode.com//images/products/variants/66/rode-wigo2_hero_image_final_2-rgb_1080x1080.png"}, "AUD-004": {"u": "https://edge.rode.com//images/page/297/modules/990/R%C3%98DE_Lavalier-1080x1080.png"}, "AUD-005": {"u": "https://edge.rode.com//images/page/297/modules/990/R%C3%98DE_Lavalier-1080x1080.png"}, "AUD-006": {"u": "https://edge.rode.com//images/page/232/modules/4927/rode-lavalier-II-black-with-clip-5-11-2021-1080-1080-rgb.png"}, "AUD-007": {"u": "https://edge.rode.com//images/page/232/modules/4927/rode-lavalier-II-black-with-clip-5-11-2021-1080-1080-rgb.png"}, "AUD-008": {"u": "https://edge.rode.com//images/page/1857/modules/4409/R%C3%98DE_NTG-5_PG2-R_KIT_3-QUARTER_STEP2_1080x1080.png"}, "AUD-009": {"u": "https://edge.rode.com//images/page/273/modules/883/R%C3%98DE_BoomPole_Pro_1080x1080.png"}, "LIT-002": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/forza-500b-main-2.jpg?width=700"}, "LIT-003": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/PavoSlim240B_11.jpg?width=700"}, "LIT-005": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2807709.jpg?width=700"}, "LIT-007": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/6c-1.jpg?width=700", "near": 1}, "LIT-008": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/6c-1.jpg?width=700", "near": 1}, "LIT-009": {"u": "https://www.godox.com/static/upload/image/20220117/1642418470133748.jpg"}, "LIT-010": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2726050.jpg?width=700"}, "MOD-001": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/SB-FMM-O-60-main.jpg?width=700", "near": 1}, "MOD-003": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/LT-80-main.jpg?width=700", "near": 1}, "MOD-004": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/PJ-FMM-18-36-main.jpg?width=700", "near": 1}, "MOD-005": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/FL-11-Fresnel-main.jpg?width=700"}, "MOD-006": {"u": "https://cdn.shopify.com/s/files/1/0764/8722/9669/files/WS-TB-1-Main.jpg?width=700", "near": 1}, "MOD-012": {"u": "https://www.godox.com/static/upload/image/20251027/1761530516164699.png"}, "MON-001": {"u": "https://www.atomos.com/wp-content/uploads/2024/11/Sumo19-2.png", "near": 1}, "MON-002": {"u": "https://cdn.shopify.com/s/files/1/0640/8464/0003/files/9803pro-3.png?width=700", "near": 1}, "TRP-001": {"u": "https://www.manfrotto.com/media/catalog/product/cache/5a5985fdfae405413b7f5ef4d3952566/m/a/manfrotto-504x-fluid-video-head-with-645-fast-twin-leg-aluminium-mvk504xtwinfa.png"}, "TRP-002": {"u": "https://www.manfrotto.com/media/catalog/product/cache/5a5985fdfae405413b7f5ef4d3952566/p/r/professional-photo-tripod-befree-2.0-mvkbfrt-live.jpg", "near": 1}, "GIM-001": {"u": "https://www-cdn.djiits.com/cms/uploads/53fe00c2d52e571e32c7fc4db30fb151@374*374.png"}, "BAT-FZ-001": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2540327.jpg?width=700"}, "BAT-FZ-002": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2540327.jpg?width=700"}, "BAT-FZ-003": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2540327.jpg?width=700"}, "BAT-FZ-004": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2540327.jpg?width=700"}, "BAT-F-002": {"u": "https://static.smallrig.com/mall/img/public/1693555058775_.JPG", "near": 1}, "BAT-F-003": {"u": "https://static.smallrig.com/mall/img/public/1693555058775_.JPG", "near": 1}, "STO-001": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2715947.jpg?width=700", "near": 1}, "STO-002": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2715947.jpg?width=700", "near": 1}, "STO-003": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2689541.jpg?width=700"}, "STO-004": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/2689541.jpg?width=700"}, "PWR-005": {"u": "https://focuscamera.com/cdn/shop/files/3582689.jpg?width=700"}, "ETC-011": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/3048561.jpg?width=700"}, "ACC-004": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/499c0e77b18c2ed43b583f22ea1e522746a00f30406d591cd736356a13b97b06-6ec787c7edba48a2.jpg?width=700"}, "ETC-014": {"u": "https://cdn.shopify.com/s/files/1/0640/8464/0003/files/2SV2.0.png?width=700", "near": 1}, "ACC-005": {"u": "https://cdn.shopify.com/s/files/1/0622/3219/9216/files/3021994.jpg?width=700"}, "ACC-007": {"u": "https://static.smallrig.com/mall/img/public/o4y3l6f89va-1793758297161_.jpg", "near": 1}, "ACC-018": {"u": "https://static.smallrig.com/mall/img/public/1687933182250_.jpg", "near": 1}, "ACC-019": {"u": "https://static.smallrig.com/mall/img/public/1687933182250_.jpg", "near": 1}, "ACC-020": {"u": "https://static.smallrig.com/mall/img/public/1687933155158_.jpg", "near": 1}};
+function eqPhoto(eq) {
+    const own = String(eq.img || '').trim();
+    if (/^https:\/\//i.test(own)) return { u: own, near: false };
+    const d = PRODUCT_IMAGES[eq.id];
+    return d ? { u: d.u, near: !!d.near } : null;
+}
+function photoFailed(img) {              // 사진을 못 불러오면 크기 상자로 돌아간다
+    const card = img.closest && img.closest('.dt-size');
+    if (!card) return;
+    card.classList.add('nophoto');
+    card.querySelector('h3').textContent = '정면에서 본 크기';
+}
+function setEqPhoto(id, val) {
+    const v = String(val || '').trim();
+    if (v && !/^https:\/\//i.test(v)) { alert('https:// 로 시작하는 사진 주소를 넣어 주세요.'); pickDetail(id); return; }
+    setEq(id, 'img', v);
+    pickDetail(id);
+}
 function detailToLayout(id) { listSel.clear(); listSel.add(id); selToLayout(); }
 function detailHTML(eq) {
     const si = specInfo(eq), st = eq.status || '정상', has = si.w != null && si.h != null;
@@ -13795,7 +13822,7 @@ function detailHTML(eq) {
     const sets = Object.values(state.sets || {}).filter(s => (s.eqIds || []).includes(eq.id));
     const kids = eqKids(eq.id), parent = eqOwned(eq) ? EQUIPMENT.find(p => p.id === eq.owner) : null;
     const dim = (n, v) => `<div><span>${n}</span><b>${v == null ? '—' : v + 'cm'}</b></div>`;
-    const ro = isViewOnly();
+    const ro = isViewOnly(), ph = eqPhoto(eq);
     const field = (lab, key, ph) => `<label><span>${lab}</span><input class="ledit" value="${esc(eq[key] || '')}"
         placeholder="${ph}" ${ro ? 'disabled' : ''} onchange="setEq('${eq.id}','${key}',this.value)"></label>`;
     return `<button class="dt-back${detailFrom ? ' show' : ''}" onclick="closeDetail()">‹ ${{ audit: '점검표', card: '카드 보기' }[detailFrom] || '장비 목록'}</button>
@@ -13807,10 +13834,13 @@ function detailHTML(eq) {
       <div class="dt-dims">${dim('가로', si.w)}${dim('깊이', si.d)}${dim('높이', si.h)}</div>
     </div>
     <div class="dt-two">
-      <div class="card"><h3>정면에서 본 크기</h3>
+      <div class="card dt-size${ph ? ' hasphoto' : ''}"><h3>${ph ? '제품 사진과 크기' : '정면에서 본 크기'}</h3>
+        ${ph ? `<div class="dt-photo"><img src="${esc(ph.u)}" alt="${esc(dispName(eq))} 제품 사진" referrerpolicy="no-referrer" onerror="photoFailed(this)">
+          ${has ? `<span class="dt-ph-w">가로 ${si.w}cm</span><span class="dt-ph-h">높이 ${si.h}cm</span>` : ''}</div>` : ''}
         <div class="dt-fig">${has ? `<div class="dt-box" style="width:${Math.max(6, si.w * k).toFixed(0)}px;height:${Math.max(6, si.h * k).toFixed(0)}px"></div>`
             : '<span class="dt-no">치수가 없어 그릴 수 없어요</span>'}</div>
-        <p>${has ? `가로 ${si.w}cm, 높이 ${si.h}cm 비율 그대로예요.` : '치수를 넣으면 여기에 크기 상자가 나와요.'}</p></div>
+        ${ph ? `<p class="dt-ph-cap">${ph.near ? '같은 계열 제품 사진이라 실물과 세부가 다를 수 있어요.' : '제품 사진이에요. 구성품이 함께 보일 수 있어요.'}</p>` : ''}
+        <p class="dt-fig-cap">${has ? `가로 ${si.w}cm, 높이 ${si.h}cm 비율 그대로예요.` : '치수를 넣으면 여기에 크기 상자가 나와요.'}</p></div>
       <div class="card"><h3>세웠을 때 높이</h3>
         <div class="dt-ruler">
           ${[0, 100, 200, 300].map(v => `<small style="bottom:${pct(v)}">${v}${v === 300 ? 'cm' : ''}</small>`).join('')}
@@ -13831,7 +13861,9 @@ function detailHTML(eq) {
       ${parent ? `<p>소속: <button class="dt-link" onclick="pickDetail('${parent.id}')">${esc(dispName(parent))}</button></p>` : ''}
       ${kids.length ? `<p>딸린 부속: ${kids.map(c => `<button class="dt-link" onclick="pickDetail('${c.id}')">${esc(dispName(c))}</button>`).join(' ')}</p>` : ''}</div>
     <div class="card"><h3>관리 정보</h3>
-      <div class="dt-form">${field('별칭', 'nick', '현장에서 부르는 이름')}${field('보관위치', 'loc', '선반 A-2 · 케이스 1')}${field('비고', 'note', '메모')}</div>
+      <div class="dt-form">${field('별칭', 'nick', '현장에서 부르는 이름')}${field('보관위치', 'loc', '선반 A-2 · 케이스 1')}${field('비고', 'note', '메모')}
+        <label class="dt-img-in"><span>사진 주소 (비우면 기본 사진)</span><input class="ledit" value="${esc(eq.img || '')}" placeholder="https://…"
+          ${ro ? 'disabled' : ''} onchange="setEqPhoto('${eq.id}',this.value)"></label></div>
       <div class="dt-act"><button class="primary" onclick="detailToLayout('${eq.id}')">지금 씬 배치도에 올리기</button>
         ${eqIsServer() && isLoggedIn() ? `<button onclick="openEqForm('${eq.id}')">모든 정보 수정</button>
           <button class="quiet" onclick="retireEquipment('${eq.id}')">목록에서 내리기</button>` : ''}</div>

@@ -1,7 +1,7 @@
 // 장비 리스트 개편: 상세 보기·점검표·치수 근거 분류. 치수는 3D 가 쓰는 값 그대로여야 한다.
 const {makeHarness}=require('./harness.js');
 const H=makeHarness(`switchMode,renderList,setListView,specInfo,eqIssues,sizeText,detailHTML,pickDetail,openDetail,closeDetail,
- applyServerSpecs,setAudit,openInList,specOf,ownSpec,dispName,
+ applyServerSpecs,setAudit,openInList,specOf,ownSpec,dispName,eqPhoto,
  EQ:()=>EQUIPMENT,ls:()=>listState,st:()=>state,did:()=>detailId`,{runTimers:true});
 const A=H.api, L=A.ls(), body=()=>H.store['list-body'].innerHTML, E=id=>A.EQ().find(e=>e.id===id);
 let pass=0,fail=0;
@@ -51,6 +51,12 @@ t('상태 바꾸기', d.includes("cycleStatus('CAM-003')"));
 E('CAM-003').note='<b>x</b>"'; t('메모 글자 그대로(HTML 아님)', !A.detailHTML(E('CAM-003')).includes('<b>x</b>')); E('CAM-003').note='';
 A.pickDetail('LIT-005'); t('고르면 바뀜', A.did()==='LIT-005' && H.store['dt-main'].innerHTML.includes('LIT-005'));
 A.openInList('STD-C-001'); t('배치도에서 상세 열기', A.did()==='STD-C-001' && L.view==='detail');
+
+console.log('=== 4-1. 제품 사진 ===');
+t('사진 있는 장비', A.detailHTML(E('CAM-003')).includes('class="dt-photo"') && A.eqPhoto(E('CAM-003')).u.startsWith('https://'));
+t('사진 없으면 크기 상자', !A.detailHTML(E('STD-C-001')).includes('class="dt-photo"') && A.detailHTML(E('STD-C-001')).includes('dt-box'));
+E('STD-C-001').img='https://example.com/a.jpg'; t('직접 넣은 주소가 먼저', A.eqPhoto(E('STD-C-001')).u==='https://example.com/a.jpg');
+E('STD-C-001').img='javascript:alert(1)'; t('https 가 아니면 안 씀', A.eqPhoto(E('STD-C-001'))===null); E('STD-C-001').img='';
 
 console.log('=== 5. 점검표 ===');
 A.setListView('audit');

@@ -1374,6 +1374,12 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
 .dt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dt-fig{height:210px;background:var(--bg-2);border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:16px;margin-bottom:10px}
 .dt-box{background:var(--acc-soft);border:2px solid var(--acc);border-radius:4px;max-width:100%}
+.dt-photo{position:relative;height:260px;background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+.dt-photo img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.dt-photo span{position:absolute;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(20,23,29,.82);border-radius:999px;padding:4px 10px}
+.dt-ph-w{left:10px}.dt-ph-h{right:10px}
+.dt-size.hasphoto:not(.nophoto) .dt-fig,.dt-size.hasphoto:not(.nophoto) .dt-fig-cap,.dt-size.nophoto .dt-photo,.dt-size.nophoto .dt-ph-cap{display:none}
+.dt-img-in{grid-column:1 / -1}
 .dt-no{align-self:center;font-size:14px;color:var(--danger)}
 .dt-ruler{position:relative;height:210px;background:var(--bg-2);border-radius:10px;margin:0 0 10px 46px}
 .dt-ruler small{position:absolute;left:-44px;font-size:11px;color:var(--tx-3);transform:translateY(50%)}
@@ -4004,14 +4010,14 @@ function rowToEq(r) {
         id: r.id, nick: r.nick || '', cat: r.cat, catLabel: r.cat_label || '',
         sub: r.sub || '', product: r.product || '', brand: r.brand || '',
         model: r.model || '', status: r.status || '정상',
-        loc: r.location || '', note: r.note || '', owner: r.owner || '',
+        loc: r.location || '', note: r.note || '', owner: r.owner || '', img: r.image_url || '',
     };
 }
 // 'owner'(소속 장비) 컬럼이 서버에 아직 없을 수 있다. 없으면 그것 없이 동작한다.
 let ownerColMissing = false;
 async function loadEquipmentFromServer() {
     if (!sbReady()) { eqSource = 'local'; return false; }
-    const SEL_BASE = 'id,nick,cat,cat_label,sub,product,brand,model,status,location,note,sort_order';
+    const SEL_BASE = 'id,nick,cat,cat_label,sub,product,brand,model,status,location,note,image_url,sort_order';
     try {
         let rows;
         try {                                  // owner 컬럼이 있으면 함께 읽는다
@@ -4582,10 +4588,11 @@ function applyEqEdits() {
         if (e) { if (e.nick !== undefined) eq.nick = e.nick;
                  if (e.loc !== undefined) eq.loc = e.loc;
                  if (e.status !== undefined) eq.status = e.status;
-                 if (e.note !== undefined) eq.note = e.note; }
+                 if (e.note !== undefined) eq.note = e.note;
+                 if (e.img !== undefined) eq.img = e.img; }
     });
 }
-const EQ_COL = { nick: 'nick', loc: 'location', status: 'status', note: 'note' };
+const EQ_COL = { nick: 'nick', loc: 'location', status: 'status', note: 'note', img: 'image_url' };
 function setEq(id, key, val) {
     if (isViewOnly()) return;
     const eq = EQUIPMENT.find(e => e.id === id);
@@ -11134,6 +11141,26 @@ function closeDetail() {
     if (detailFrom) { setListView(detailFrom); return; }
     document.getElementById('dt').dataset.open = '';
 }
+// ── 제품 사진: 서버 image_url(직접 넣은 주소)이 먼저, 없으면 기본 목록 ──
+const PRODUCT_IMAGES = __PRODUCT_IMAGES__;
+function eqPhoto(eq) {
+    const own = String(eq.img || '').trim();
+    if (/^https:\/\//i.test(own)) return { u: own, near: false };
+    const d = PRODUCT_IMAGES[eq.id];
+    return d ? { u: d.u, near: !!d.near } : null;
+}
+function photoFailed(img) {              // 사진을 못 불러오면 크기 상자로 돌아간다
+    const card = img.closest && img.closest('.dt-size');
+    if (!card) return;
+    card.classList.add('nophoto');
+    card.querySelector('h3').textContent = '정면에서 본 크기';
+}
+function setEqPhoto(id, val) {
+    const v = String(val || '').trim();
+    if (v && !/^https:\/\//i.test(v)) { alert('https:// 로 시작하는 사진 주소를 넣어 주세요.'); pickDetail(id); return; }
+    setEq(id, 'img', v);
+    pickDetail(id);
+}
 function detailToLayout(id) { listSel.clear(); listSel.add(id); selToLayout(); }
 function detailHTML(eq) {
     const si = specInfo(eq), st = eq.status || '정상', has = si.w != null && si.h != null;
@@ -11144,7 +11171,7 @@ function detailHTML(eq) {
     const sets = Object.values(state.sets || {}).filter(s => (s.eqIds || []).includes(eq.id));
     const kids = eqKids(eq.id), parent = eqOwned(eq) ? EQUIPMENT.find(p => p.id === eq.owner) : null;
     const dim = (n, v) => `<div><span>${n}</span><b>${v == null ? '—' : v + 'cm'}</b></div>`;
-    const ro = isViewOnly();
+    const ro = isViewOnly(), ph = eqPhoto(eq);
     const field = (lab, key, ph) => `<label><span>${lab}</span><input class="ledit" value="${esc(eq[key] || '')}"
         placeholder="${ph}" ${ro ? 'disabled' : ''} onchange="setEq('${eq.id}','${key}',this.value)"></label>`;
     return `<button class="dt-back${detailFrom ? ' show' : ''}" onclick="closeDetail()">‹ ${{ audit: '점검표', card: '카드 보기' }[detailFrom] || '장비 목록'}</button>
@@ -11156,10 +11183,13 @@ function detailHTML(eq) {
       <div class="dt-dims">${dim('가로', si.w)}${dim('깊이', si.d)}${dim('높이', si.h)}</div>
     </div>
     <div class="dt-two">
-      <div class="card"><h3>정면에서 본 크기</h3>
+      <div class="card dt-size${ph ? ' hasphoto' : ''}"><h3>${ph ? '제품 사진과 크기' : '정면에서 본 크기'}</h3>
+        ${ph ? `<div class="dt-photo"><img src="${esc(ph.u)}" alt="${esc(dispName(eq))} 제품 사진" referrerpolicy="no-referrer" onerror="photoFailed(this)">
+          ${has ? `<span class="dt-ph-w">가로 ${si.w}cm</span><span class="dt-ph-h">높이 ${si.h}cm</span>` : ''}</div>` : ''}
         <div class="dt-fig">${has ? `<div class="dt-box" style="width:${Math.max(6, si.w * k).toFixed(0)}px;height:${Math.max(6, si.h * k).toFixed(0)}px"></div>`
             : '<span class="dt-no">치수가 없어 그릴 수 없어요</span>'}</div>
-        <p>${has ? `가로 ${si.w}cm, 높이 ${si.h}cm 비율 그대로예요.` : '치수를 넣으면 여기에 크기 상자가 나와요.'}</p></div>
+        ${ph ? `<p class="dt-ph-cap">${ph.near ? '같은 계열 제품 사진이라 실물과 세부가 다를 수 있어요.' : '제품 사진이에요. 구성품이 함께 보일 수 있어요.'}</p>` : ''}
+        <p class="dt-fig-cap">${has ? `가로 ${si.w}cm, 높이 ${si.h}cm 비율 그대로예요.` : '치수를 넣으면 여기에 크기 상자가 나와요.'}</p></div>
       <div class="card"><h3>세웠을 때 높이</h3>
         <div class="dt-ruler">
           ${[0, 100, 200, 300].map(v => `<small style="bottom:${pct(v)}">${v}${v === 300 ? 'cm' : ''}</small>`).join('')}
@@ -11180,7 +11210,9 @@ function detailHTML(eq) {
       ${parent ? `<p>소속: <button class="dt-link" onclick="pickDetail('${parent.id}')">${esc(dispName(parent))}</button></p>` : ''}
       ${kids.length ? `<p>딸린 부속: ${kids.map(c => `<button class="dt-link" onclick="pickDetail('${c.id}')">${esc(dispName(c))}</button>`).join(' ')}</p>` : ''}</div>
     <div class="card"><h3>관리 정보</h3>
-      <div class="dt-form">${field('별칭', 'nick', '현장에서 부르는 이름')}${field('보관위치', 'loc', '선반 A-2 · 케이스 1')}${field('비고', 'note', '메모')}</div>
+      <div class="dt-form">${field('별칭', 'nick', '현장에서 부르는 이름')}${field('보관위치', 'loc', '선반 A-2 · 케이스 1')}${field('비고', 'note', '메모')}
+        <label class="dt-img-in"><span>사진 주소 (비우면 기본 사진)</span><input class="ledit" value="${esc(eq.img || '')}" placeholder="https://…"
+          ${ro ? 'disabled' : ''} onchange="setEqPhoto('${eq.id}',this.value)"></label></div>
       <div class="dt-act"><button class="primary" onclick="detailToLayout('${eq.id}')">지금 씬 배치도에 올리기</button>
         ${eqIsServer() && isLoggedIn() ? `<button onclick="openEqForm('${eq.id}')">모든 정보 수정</button>
           <button class="quiet" onclick="retireEquipment('${eq.id}')">목록에서 내리기</button>` : ''}</div>
@@ -11272,6 +11304,8 @@ updateLockUI();                 // 이동 잠금 버튼 라벨 초기화(모바�
 """
 
 HTML = HTML.replace('__DATA__', DATA_JSON)
+with open(os.path.join(ROOT, 'data', 'product_images.json'), encoding='utf-8') as f:   # 제품 사진 주소 (파일은 저장하지 않고 링크만)
+    HTML = HTML.replace('__PRODUCT_IMAGES__', json.dumps(json.load(f), ensure_ascii=False))
 HTML = HTML.replace('/*__THREEJS__*/', THREE_SRC)
 HTML = HTML.replace('/*__MODELS3D__*/', MODELS_SRC)
 HTML = HTML.replace('__WATERMARK__', WM_DATA)
