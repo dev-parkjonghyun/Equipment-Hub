@@ -1031,7 +1031,7 @@ select:focus,input:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-
   --ok:#4CB782; --ok-bg:#1F3B2C; --ok-tx:#8FD9AE;
   --r-s:8px; --r-m:8px; --r-l:12px; --side-w:300px;
 }
-body{font-family:"IBM Plex Sans KR","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",
+body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",
   "Segoe UI","Noto Sans KR",sans-serif}
 button{background:var(--bg-3);box-shadow:none;color:var(--tx-0);border-color:var(--line-2)}
 button:hover{background:var(--bg-4);border-color:#3A4250}
@@ -1053,7 +1053,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   background:var(--bg-3);border:1px solid var(--line-2);color:var(--tx-0)}
 #topbar button:hover{border-color:#3A4250;background:var(--bg-4)}
 #topbar #nav-ham{display:none}
-#topbar #brand{background:transparent;border-color:transparent;font-size:15px;font-weight:700;padding:0 6px;margin-left:-6px;flex:none}
+#topbar #brand{font-size:15px;font-weight:700;padding-right:4px;flex:none;white-space:nowrap}
+#topbar #list-btn{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+#topbar #list-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
 #topbar #scene-btn{display:flex;align-items:center;gap:7px;min-width:0;font-weight:600;font-size:14px}
 #scene-btn i{font-style:normal;font-size:11px;color:var(--tx-2)}
 #scene-chip{background:transparent;border:none;padding:0;font-size:inherit;color:inherit;max-width:260px;
@@ -1091,7 +1093,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #app.pal-hidden #side,#app[data-mode=list] #side{display:none}
 #side #rail{display:block;padding:12px 14px 0;background:transparent;border:none;overflow:visible;flex:none}
 #side #rail-cats{display:none}
-#side .rail-grp.top{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:0;padding:0;margin:0;border:none}
+#side .rail-grp.top{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:0;padding:0;margin:0;border:none}
 #side .rail-sep{display:none}
 #side .rail-btn{flex-direction:row;justify-content:center;min-height:36px;padding:0 4px;gap:6px;border-radius:0;
   font-size:13.5px;font-weight:500;color:var(--tx-1);background:var(--bg-3)}
@@ -1099,15 +1101,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #side .rail-btn:hover{color:var(--tx-0);background:var(--bg-4)}
 #side .rail-btn.on{background:var(--blue);color:#fff;border-radius:7px}
 #side .rail-btn[data-p=scenes]{border-radius:9px 0 0 9px}
-#side .rail-btn[data-p=rig]{border-radius:0 9px 9px 0}
+#side .rail-btn[data-p=sets]{border-radius:0 9px 9px 0}
 #side .rail-btn.on[data-p]{border-radius:7px}
-#side #mode-list{grid-column:1 / -1;justify-content:flex-start;padding:0 10px;margin-bottom:10px;border-radius:8px;
+#side #mode-list{display:none;grid-column:1 / -1;justify-content:flex-start;padding:0 10px;margin-bottom:10px;border-radius:8px;
   background:transparent;border:1px solid var(--line-2);color:var(--tx-1);font-size:13px}
 #side #mode-list svg{display:block;width:16px;height:16px;color:var(--tx-2)}
 #side #panel{flex:1;min-height:0;width:auto;background:transparent;border:none}
 .pane-head{padding:14px 14px 10px}
 .pane-head h1{display:none}
-#pane-sets .pane-head,#pane-rig .pane-head{padding-bottom:4px}
+#pane-sets .pane-head{padding-bottom:4px}
 .pane-sub{font-size:12px}
 #pane-scenes .pane-head{padding:7px}
 .pane-body{padding:0 14px 20px}
@@ -1134,7 +1136,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .cat-items{padding:4px 0 6px}
 .eq-card{background:transparent;border:1px solid var(--line);border-left:3px solid var(--cat-color,#6b7684);padding:7px 10px;margin:4px 0}
 .eq-card .name{font-size:13px;font-weight:500}
-.eq-card .id,.b-id,.kid-id,.kp-id,.cl-id{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.eq-card .id,.b-id,.kid-id,.kp-id,.cl-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .eq-card .id{font-size:11px;font-weight:500;letter-spacing:0}
 .set-head{background:var(--bg-2)}
 .set-title{font-size:14px}.set-count{font-size:12px}
@@ -1268,7 +1270,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   #topbar{padding-bottom:8px;padding-left:10px;padding-right:10px;gap:8px}
   #topbar button{min-height:40px}
   #topbar #nav-ham{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;width:40px}
-  #topbar #brand{display:none}
+  #topbar #brand,#topbar #list-btn{display:none}   /* 폰은 ☰ 서랍 안의 버튼을 쓴다 */
   #topbar #share-btn,#topbar #refresh-btn{display:none}
   #topbar #auth-chip{max-width:84px;overflow:hidden;padding:0 9px}
   #topbar .dropdown-menu .phone-item{display:block}
@@ -1282,6 +1284,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
     position:static;transform:none;height:auto;width:auto;visibility:visible;transition:none}
   #side #rail{padding:12px 14px 0}
   #side .rail-btn{min-height:42px;padding:0 4px}
+  #side #mode-list{display:flex}
   #main,#checklist-view{grid-column:1}
   #mode-dock{position:fixed;left:0;right:0;bottom:0;margin:0;padding:0 0 env(safe-area-inset-bottom);
     height:calc(var(--dock-h) + env(safe-area-inset-bottom));border-radius:0;border-width:1px 0 0;background:var(--bg-1);gap:0}
@@ -1307,25 +1310,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 }
 
 /* ═══════════════════════════════════════════════════
-   2026-12 장비 리스트 개편: 상세 중심 + 점검표 (밝은 화면)
+   2026-12 장비 리스트 개편: 상세 중심 + 점검표
    ═══════════════════════════════════════════════════ */
-#app[data-mode=list]{color-scheme:light;color:var(--tx-0);background:var(--bg-0);
-  --bg-0:#F6F6F3; --bg-1:#FFFFFF; --bg-2:#F4F4F0; --bg-3:#FFFFFF; --bg-4:#ECECE6;
-  --line:#DDDDD6; --line-2:#C9C9C2; --tx-0:#1A1A18; --tx-1:#3C3C38; --tx-2:#5C5C56; --tx-3:#6A6A64;
-  --acc:#1D43A8; --acc-dim:#1D43A8; --acc-soft:#E3EBFC; --blue:#1D43A8;
-  --warn:#8A4200; --danger:#9C2323; --ok:#1E6A37; --ok-tx:#1E6A37; --ok-bg:#E4F3E8}
-#app[data-mode=list] button:hover{border-color:#A9A9A0}
-#app[data-mode=list] button.primary:hover{background:#163588;border-color:#163588}
-#app[data-mode=list] ::-webkit-scrollbar-thumb{background:#C9C9C2;background-clip:padding-box}
+#app[data-mode=list]{color-scheme:dark;color:var(--tx-0);background:var(--bg-0);
+  --warn:#F2B36B; --danger:#FF8A80}
 #app[data-mode=list] #main{background:var(--bg-0)}
 #app[data-mode=list] #toolbar{background:var(--bg-0);border-bottom-color:var(--line)}
-#app[data-mode=list] .dropdown-menu button:hover{background:var(--bg-4);color:var(--tx-0)}
-#app[data-mode=list] #side .plist-item.on{background:var(--acc-soft)}
-#app[data-mode=list] #side .plist-item.on .pi-s,#app[data-mode=list] #side .plist-item.on .pi-n{color:var(--tx-2)}
-#app[data-mode=list] .lstat.ok{border-color:#B9DDC4;background:#E4F3E8}
-#app[data-mode=list] .lstat.fix{border-color:#EBCB9B;background:#FFF0D9}
-#app[data-mode=list] .cat-chip.on{background:#1A1A18;border-color:#1A1A18;color:#fff}
-#app[data-mode=list] .cat-chip.on .cn{color:#D5D5CE}
+#app[data-mode=list] .lstat.ok{border-color:#2F5C43;background:var(--ok-bg);color:var(--ok-tx)}
+#app[data-mode=list] .lstat.fix{border-color:#6B4E22;background:#3A2C14;color:#F2B36B}
+#app[data-mode=list] .cat-chip.on{background:var(--tx-0);border-color:var(--tx-0);color:#14171D}
+#app[data-mode=list] .cat-chip.on .cn{color:#3C424D}
 #list-tools{flex-wrap:wrap;row-gap:8px;gap:8px;align-items:center}
 #lq{width:230px !important;font-size:14px}
 #list-wrap .only-list{display:none}
@@ -1339,9 +1333,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .ltable th{top:0}
 
 .src{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle}
-.src-off{background:#E3EBFC;color:#1D43A8}.src-m3d{background:#D9F0EC;color:#0B5F54}
-.src-avg{background:#ECE7FA;color:#4E3699}.src-est{background:#FCE8D2;color:#8A4200}
-.src-tmp{background:#ECECEA;color:#4A4A46}.src-none{background:#FBE2E2;color:#9C2323}
+.src-off{background:#1D2B4D;color:#A9C4FF}.src-m3d{background:#12352F;color:#7FD6C6}
+.src-avg{background:#2C2447;color:#C3B1F5}.src-est{background:#3D2A14;color:#F2B36B}
+.src-tmp{background:#2A2F38;color:#C4CAD4}.src-none{background:#42201F;color:#FF9C94}
 i.src-off{background:#3E66D1}i.src-m3d{background:#1E8A7B}i.src-avg{background:#6E54C2}
 i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:#C44B4B}
 #list-body .card{background:var(--bg-1);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
@@ -1378,18 +1372,18 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
 .dt-dims span{display:block;font-size:12px;color:var(--tx-2)}
 .dt-dims b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .dt-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.dt-fig{height:210px;background:#FAFAF7;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:16px;margin-bottom:10px}
-.dt-box{background:#C9D6F5;border:2px solid #1D43A8;border-radius:4px;max-width:100%}
+.dt-fig{height:210px;background:var(--bg-2);border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:16px;margin-bottom:10px}
+.dt-box{background:var(--acc-soft);border:2px solid var(--acc);border-radius:4px;max-width:100%}
 .dt-no{align-self:center;font-size:14px;color:var(--danger)}
-.dt-ruler{position:relative;height:210px;background:#FAFAF7;border-radius:10px;margin:0 0 10px 46px}
+.dt-ruler{position:relative;height:210px;background:var(--bg-2);border-radius:10px;margin:0 0 10px 46px}
 .dt-ruler small{position:absolute;left:-44px;font-size:11px;color:var(--tx-3);transform:translateY(50%)}
-.dt-man{position:absolute;left:0;right:0;border-top:2px dashed #B8B8B0}
+.dt-man{position:absolute;left:0;right:0;border-top:2px dashed #4A5261}
 .dt-man span{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--tx-2)}
-.dt-band{position:absolute;left:14%;width:20%;background:#9DB4EE;border-radius:6px}
-.dt-def{position:absolute;left:8%;width:32%;border-top:3px solid #1D43A8}
-.dt-def span{position:absolute;left:calc(100% + 8px);top:-10px;font-size:12px;font-weight:600;color:#1D43A8;white-space:nowrap}
+.dt-band{position:absolute;left:14%;width:20%;background:#3D5A99;border-radius:6px}
+.dt-def{position:absolute;left:8%;width:32%;border-top:3px solid var(--acc)}
+.dt-def span{position:absolute;left:calc(100% + 8px);top:-10px;font-size:12px;font-weight:600;color:var(--acc);white-space:nowrap}
 #list-body .dt-p{font-size:15px;color:var(--tx-0)}
-#list-body .dt-warn{background:#FFF6E5;color:#7A4100;border-radius:8px;padding:8px 12px;margin-top:8px}
+#list-body .dt-warn{background:#3A2C14;color:#F6C98E;border-radius:8px;padding:8px 12px;margin-top:8px}
 .dt-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
 .dt-tags span{font-size:13px;font-weight:500;background:var(--bg-2);border-radius:999px;padding:6px 12px}
 .dt-link{border:none;background:transparent;color:var(--acc);padding:4px;font-size:13px;text-decoration:underline}
@@ -1406,19 +1400,19 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
 .au-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}
 .au-f{display:flex;flex-wrap:wrap;gap:8px}
 .au-f i{width:9px;height:9px;border-radius:5px}
-.au-only{color:var(--warn);border-color:#D9A066}
+.au-only{color:var(--warn);border-color:#8A6530}
 #app[data-mode=list] .au-only.on{background:#8A4200;border-color:#8A4200}
 .au-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg-1)}
 .au{width:100%;min-width:920px;border-collapse:collapse}
-.au th{background:#F1F1EC;font-size:12px;font-weight:600;color:var(--tx-1);text-align:left;padding:10px 14px;white-space:nowrap}
-.au td{padding:10px 14px;border-top:1px solid #ECECE6;font-size:14px;line-height:1.45;vertical-align:middle}
+.au th{background:var(--bg-2);font-size:12px;font-weight:600;color:var(--tx-1);text-align:left;padding:10px 14px;white-space:nowrap}
+.au td{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;vertical-align:middle}
 .au tbody tr{cursor:pointer}.au tbody tr:hover{background:var(--bg-2)}
 .au td b{font-weight:600}.au td small{display:block;font-size:12px;color:var(--tx-2)}
 .au .num{font-variant-numeric:tabular-nums}
 .au .num small{display:inline}
-.au-r{display:block;position:relative;height:6px;background:#EEEEE8;border-radius:3px;margin-top:4px;overflow:hidden}
-.au-r i{position:absolute;top:0;bottom:0;background:#9DB4EE;border-radius:3px}
-.au-i{font-size:13px !important;color:#6B3A00}.au-i span{color:var(--tx-3)}
+.au-r{display:block;position:relative;height:6px;background:var(--bg-4);border-radius:3px;margin-top:4px;overflow:hidden}
+.au-r i{position:absolute;top:0;bottom:0;background:#5B82D6;border-radius:3px}
+.au-i{font-size:13px !important;color:var(--warn)}.au-i span{color:var(--tx-3)}
 
 /* 카드 보기 */
 #list-cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
@@ -1443,6 +1437,55 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
   .dt-form .ledit{font-size:16px;min-height:42px}
   .dt-act button{min-height:44px;flex:1 1 100%}.dt-act .quiet{margin-left:0}
 }
+
+/* ═══ 화면 테마 (설정 → 화면 테마) ═══ */
+:root[data-theme=light],:root[data-theme=light] #app,:root[data-theme=light] #app[data-mode=list]{color-scheme:light;
+  --bg-0:#F6F6F3; --bg-1:#FFFFFF; --bg-2:#F0F0EB; --bg-3:#FFFFFF; --bg-4:#E8E8E1;
+  --line:#DDDDD6; --line-2:#C9C9C2; --tx-0:#1A1A18; --tx-1:#33332F; --tx-2:#55554F; --tx-3:#66665F;
+  --acc:#1D43A8; --acc-dim:#2F5BD0; --acc-soft:#E3EBFC; --blue:#1D43A8;
+  --warn:#8A4200; --danger:#9C2323; --ok:#1E6A37; --ok-tx:#1E6A37; --ok-bg:#E4F3E8}
+:root[data-theme=light] #app{color:var(--tx-0);background:var(--bg-0)}
+:root[data-theme=light] button:hover{border-color:#A9A9A0}
+:root[data-theme=light] button.primary{color:#fff}
+:root[data-theme=light] button.primary:hover{background:#163588;border-color:#163588}
+:root[data-theme=light] ::-webkit-scrollbar-thumb{background:#C9C9C2;background-clip:padding-box}
+:root[data-theme=light] #canvas-wrap{background-image:radial-gradient(#CFCFC7 1px,transparent 1px)}
+:root[data-theme=light] .block,:root[data-theme=light] #cl-bar,:root[data-theme=light] .cl-cat{background:#fff}
+:root[data-theme=light] .block:hover{box-shadow:0 4px 14px rgba(0,0,0,.14);border-color:#A9A9A0}
+:root[data-theme=light] .rig-kids,:root[data-theme=light] .kp-check{border-top-color:var(--line)}
+:root[data-theme=light] .rig-kid{background:rgba(0,0,0,.03)}
+:root[data-theme=light] .rig-kid:hover{background:rgba(0,0,0,.07)}
+:root[data-theme=light] #cl-progbar{background:var(--bg-4)}
+:root[data-theme=light] .cl-row.done .cl-name{color:#77776F}
+:root[data-theme=light] .cl-row.done .cl-box{color:#fff}
+:root[data-theme=light] .plist-item.on{background:var(--acc-soft)}
+:root[data-theme=light] .plist-item.on .pi-s,:root[data-theme=light] .plist-item.on .pi-n{color:var(--tx-2)}
+:root[data-theme=light] .empty-card{background:rgba(255,255,255,.96)}
+:root[data-theme=light] .empty-card b,:root[data-theme=light] .cp-head{color:var(--tx-0)}
+:root[data-theme=light] #app[data-mode=list] .lstat.ok{border-color:#B9DDC4}
+:root[data-theme=light] #app[data-mode=list] .lstat.fix{border-color:#EBCB9B;background:#FFF0D9;color:#8A4200}
+:root[data-theme=light] #app[data-mode=list] .cat-chip.on{color:#fff}
+:root[data-theme=light] #app[data-mode=list] .cat-chip.on .cn{color:#D5D5CE}
+:root[data-theme=light] .src.src-off{background:#E3EBFC;color:#1D43A8}
+:root[data-theme=light] .src.src-m3d{background:#D9F0EC;color:#0B5F54}
+:root[data-theme=light] .src.src-avg{background:#ECE7FA;color:#4E3699}
+:root[data-theme=light] .src.src-est{background:#FCE8D2;color:#8A4200}
+:root[data-theme=light] .src.src-tmp{background:#ECECEA;color:#4A4A46}
+:root[data-theme=light] .src.src-none{background:#FBE2E2;color:#9C2323}
+:root[data-theme=light] .kit-tag{background:var(--bg-4)}
+:root[data-theme=light] .kit-tag.full{background:var(--ok-bg)}
+:root[data-theme=light] .cl-cat-h{border-bottom-color:var(--line)}
+:root[data-theme=light] .group-label{color:#fff}
+:root[data-theme=light] #floor-stats{color:var(--acc)}
+:root[data-theme=light] #list-body .dt-warn{background:#FFF6E5;color:#7A4100}
+/* 평면도·3D·2.0 작업 화면은 조명·그리드가 잘 보이도록 항상 어둡게 */
+:root[data-theme=light] #floor-wrap,:root[data-theme=light] #three-wrap,:root[data-theme=light] #sim2-wrap{color-scheme:dark;color:#E8EAEE;
+  --bg-0:#0F1115; --bg-1:#14171D; --bg-2:#1A1E25; --bg-3:#1C2028; --bg-4:#232833;
+  --line:#232833; --line-2:#2C323D; --tx-0:#E8EAEE; --tx-1:#C4CAD4; --tx-2:#9AA2AF; --tx-3:#838C9A;
+  --acc:#6B9BFF; --acc-dim:#3566E8; --blue:#3566E8; --warn:#ffb454}
+.theme-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
+.theme-opts button{min-height:44px;font-size:13px}
+.theme-opts button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 </style>
 </head>
 <body>
@@ -1451,7 +1494,10 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
     <header id="topbar">
       <div class="tb-l">
         <button id="nav-ham" onclick="toggleNav()" title="메뉴" aria-label="메뉴">☰</button>
-        <button id="brand" onclick="switchMode('list')" title="장비 리스트로 가기">전장비</button>
+        <span id="brand">전장비</span>
+        <button id="list-btn" onclick="switchMode('list')" title="장비 전체 목록 보기">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M8.4 6.2h11.2M8.4 12h11.2M8.4 17.8h11.2M4.4 6.2h.01M4.4 12h.01M4.4 17.8h.01"/></svg>장비 리스트</button>
         <button id="scene-btn" onclick="openScenePicker()" title="씬 목록 열기"><span id="scene-chip"></span><i>▾</i></button>
         <span id="save-state" aria-live="polite"></span>
       </div>
@@ -1469,6 +1515,7 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
             <button onclick="renameScene()">씬 이름 바꾸기</button>
             <button onclick="newScene()">새 씬 만들기</button>
             <button onclick="openKeys()">단축키 보기</button>
+            <button onclick="openSettings()">⚙ 설정</button>
             <div class="sep"></div>
             <button class="danger-item" onclick="clearScene()">이 씬 비우기 (초기화)</button>
           </div>
@@ -1501,12 +1548,6 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
             stroke-linecap="round" stroke-linejoin="round">
             <rect x="2.6" y="4.5" width="18.8" height="15" rx="2"/><path d="M2.6 9.4h18.8M9 9.4v10.1"/></svg>
           <span>세트</span></button>
-        <button class="rail-btn tool" data-p="rig" onclick="sideTab('rig')" title="조립">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="5" r="2.6"/><circle cx="5.4" cy="18.6" r="2.6"/><circle cx="18.6" cy="18.6" r="2.6"/>
-            <path d="M12 7.6v4.2M10.2 13.4L7 16.6M13.8 13.4l3.2 3.2"/></svg>
-          <span>조립</span></button>
       </div>
       <div class="rail-scroll" id="rail-cats"></div>
     </aside>
@@ -1521,11 +1562,6 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
         <div class="pane-head"><h1>세트</h1>
           <p class="pane-sub">자주 쓰는 장비 묶음. 캔버스로 끌어다 놓으면 한 번에 배치됩니다.</p></div>
         <div id="sets-list"></div>
-      </div>
-      <div id="pane-rig" class="pane">
-        <div class="pane-head"><h1>조립</h1>
-          <p class="pane-sub">장비를 조립체 위로 끌면 맞는 슬롯에 결합됩니다.</p></div>
-        <div class="pane-body" id="rig-body"></div>
       </div>
       <div id="pane-scenes" class="pane">
         <div class="pane-head"><h1>씬 관리</h1></div>
@@ -1553,6 +1589,20 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
           <button onclick="closePhoto()">닫기</button>
           <button onclick="photoToLayout()">→ 배치도로</button>
           <button class="primary" onclick="photoToSet()">📦 세트로 저장</button></div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal" onclick="if(event.target===this)closeSettings()">
+      <div class="mbox">
+        <div class="mhead">설정</div>
+        <label class="mlab">화면 테마</label>
+        <div class="theme-opts">
+          <button data-theme-v="dark" onclick="setTheme('dark')">어둡게</button>
+          <button data-theme-v="light" onclick="setTheme('light')">밝게</button>
+          <button data-theme-v="system" onclick="setTheme('system')">기기 설정 따라</button>
+        </div>
+        <p class="msub">이 기기에만 저장됩니다. 평면도·3D·2.0 작업 화면은 항상 어둡게 보여요.</p>
+        <button onclick="closeSettings()">닫기</button>
       </div>
     </div>
 
@@ -1716,12 +1766,12 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
             <button onclick="ungroup()" title="고른 블록이 들어 있는 구역을 풉니다">풀기</button>
             <button onclick="saveAsSet()" title="고른 블록을 세트로 저장합니다">세트로 저장</button>
             <div class="divider"></div>
-            <span class="tgrp">보기</span>
-            <span class="seg" id="rig-view">
-                <button data-v="nest" class="on" onclick="setRigView('nest')" title="부품을 카드 안에 펼쳐 보기">펼침</button>
-                <button data-v="link" onclick="setRigView('link')" title="부품을 따로 놓고 선으로 잇기">연결선</button>
-                <button data-v="fold" onclick="setRigView('fold')" title="카드마다 접고 펼치기">접기</button>
-            </span>
+            <label class="tgrp" for="rig-view">보기</label>
+            <select id="rig-view" onchange="setRigView(this.value)" title="카드에 딸린 부품을 보여주는 방식">
+                <option value="nest" selected>펼침</option>
+                <option value="link">연결선</option>
+                <option value="fold">접기</option>
+            </select>
             <div class="divider"></div>
             <div class="dropdown" id="align-dd">
                 <button onclick="toggleAlignMenu(event)">자동 정렬 ▾</button>
@@ -2494,8 +2544,11 @@ function saveAsSet() {
     const scene = currentScene();
     const eqIds = [];
     for (const bid of selectedIds) {
-        const b = scene.blocks[bid];
-        if (b) eqIds.push(b.eqId);
+        if (!scene.blocks[bid]) continue;
+        for (const id of [bid, ...descendantBlocks(bid, scene)]) {
+            const eqId = scene.blocks[id].eqId;
+            if (!eqIds.includes(eqId)) eqIds.push(eqId);
+        }
     }
     if (eqIds.length === 0) return;
     const name = prompt(`세트 이름 (${eqIds.length}개 장비)`, '새 세트');
@@ -2535,7 +2588,7 @@ function placeSet(sid, dropX, dropY) {
     }
 
     // 그리드 배치 (한 줄에 3개)
-    const COLS = 3, GAP_X = 155, GAP_Y = 70;
+    const COLS = 3, GAP_X = 236, GAP_Y = 84;
     const startX = Math.max(20, dropX);
     const startY = Math.max(20, dropY);
     const gid = 'g' + Date.now();
@@ -2627,9 +2680,9 @@ function renderCanvas() {
         }
         drawRigLinks(scene);
     }
+    fitGroupBoxes();
     updateStatus();
     renderKitPanel();
-    if (activePane === 'rig') renderRigPane();
 }
 
 // 조립체 카드 하나 생성
@@ -2862,7 +2915,7 @@ canvas.addEventListener('pointerdown', e => {
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
     canvas.classList.add('marquee');
-    rubberCtx = { x0: e.clientX - rect.left, y0: e.clientY - rect.top, additive: e.shiftKey };
+    rubberCtx = { x0: e.clientX - rect.left, y0: e.clientY - rect.top, additive: e.shiftKey || e.metaKey };
     document.addEventListener('pointermove', doRubber);
     document.addEventListener('pointerup', endRubber);
 });
@@ -2912,8 +2965,9 @@ function endRubber(e) {
     for (const bid of rootBlocks(scene)) {
         const b = scene.blocks[bid];
         // 블록 사각형이 러버밴드와 겹치면 선택
-        const overlap = !(b.x + BLOCK_W < box.x || b.x > box.x + box.w ||
-                          b.y + BLOCK_H < box.y || b.y > box.y + box.h);
+        const s = blockSize(b);
+        const overlap = !(b.x + s.w < box.x || b.x > box.x + box.w ||
+                          b.y + s.h < box.y || b.y > box.y + box.h);
         if (overlap) selectedIds.add(bid);
     }
     renderCanvas();
@@ -2922,8 +2976,27 @@ function endRubber(e) {
 // ===================== 그룹 자동 편입/제외 =====================
 const BLOCK_W = 140, BLOCK_H = 56;
 
+// 카드 크기는 화면에서 잰다. 아직 안 그려졌으면 기본값.
+function blockSize(b) {
+    const scene = currentScene();
+    const bid = Object.keys(scene.blocks).find(k => scene.blocks[k] === b);
+    const el = bid && canvas.querySelector && canvas.querySelector(`[data-bid="${bid}"]`);
+    return { w: (el && el.offsetWidth) || BLOCK_W, h: (el && el.offsetHeight) || BLOCK_H };
+}
+
 function blockCenter(b) {
-    return { cx: b.x + BLOCK_W / 2, cy: b.y + BLOCK_H / 2 };
+    const s = blockSize(b);
+    return { cx: b.x + s.w / 2, cy: b.y + s.h / 2 };
+}
+
+// 저장돼 있던 작은 구역도 카드를 감싸도록 늘린다 (줄이지는 않음)
+function fitGroupBoxes() {
+    const scene = currentScene();
+    for (const [gid, g] of Object.entries(scene.groups)) {
+        expandGroupToFit(gid);
+        const el = canvas.querySelector && canvas.querySelector(`[data-gid="${gid}"]`);
+        if (el) { el.style.left = g.x + 'px'; el.style.top = g.y + 'px'; el.style.width = g.w + 'px'; el.style.height = g.h + 'px'; }
+    }
 }
 
 function assignGroupByPosition(bid) {
@@ -2956,8 +3029,9 @@ function expandGroupToFit(gid) {
         if (b.groupId !== gid) continue;
         x1 = Math.min(x1, b.x - 12);
         y1 = Math.min(y1, b.y - 20);
-        x2 = Math.max(x2, b.x + BLOCK_W + 12);
-        y2 = Math.max(y2, b.y + BLOCK_H + 12);
+        const s = blockSize(b);
+        x2 = Math.max(x2, b.x + s.w + 12);
+        y2 = Math.max(y2, b.y + s.h + 12);
     }
     g.x = x1; g.y = y1; g.w = x2 - x1; g.h = y2 - y1;
 }
@@ -2972,8 +3046,9 @@ function shrinkGroupToFit(gid) {
     for (const b of members) {
         x1 = Math.min(x1, b.x - 12);
         y1 = Math.min(y1, b.y - 20);
-        x2 = Math.max(x2, b.x + BLOCK_W + 12);
-        y2 = Math.max(y2, b.y + BLOCK_H + 12);
+        const s = blockSize(b);
+        x2 = Math.max(x2, b.x + s.w + 12);
+        y2 = Math.max(y2, b.y + s.h + 12);
     }
     g.x = x1; g.y = y1; g.w = x2 - x1; g.h = y2 - y1;
 }
@@ -3066,7 +3141,7 @@ function endDrag() {
 
 // ===================== 선택 =====================
 function handleBlockClick(bid, e) {
-    if (e.shiftKey) {
+    if (e.shiftKey || e.metaKey || e.ctrlKey) {
         if (selectedIds.has(bid)) selectedIds.delete(bid);
         else selectedIds.add(bid);
     } else {
@@ -3081,7 +3156,7 @@ function handleBlockClick(bid, e) {
 
 // ===================== 그룹 =====================
 function createGroup() {
-    if (selectedIds.size < 2) { alert('블록 2개 이상 선택 후 그룹으로 묶어줘'); return; }
+    if (selectedIds.size < 2) { alert('카드를 2개 이상 고른 뒤 눌러 주세요.\n(⌘ 또는 Shift+클릭, 빈 곳 드래그)'); return; }
     const scene = currentScene();
     const name = prompt('그룹 이름 (예: 포토존, 인터뷰존)', '새 그룹');
     if (!name) return;
@@ -3091,7 +3166,8 @@ function createGroup() {
         const b = scene.blocks[bid]; if (!b || b.parent) continue;
         b.groupId = gid;
         minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
-        maxX = Math.max(maxX, b.x + 140); maxY = Math.max(maxY, b.y + 60);
+        const s = blockSize(b);
+        maxX = Math.max(maxX, b.x + s.w); maxY = Math.max(maxY, b.y + s.h);
     }
     scene.groups[gid] = {
         name, x: minX - 12, y: minY - 20,
@@ -3179,7 +3255,7 @@ function selectedBlockIds() {
 }
 
 // 🗂 그룹 안 카테고리 정렬 — 그룹은 유지하고 내부 블록만 카테고리순 재배치
-const GRP_COLS = 4, GRP_GAP_X = 155, GRP_GAP_Y = 70, GRP_PAD = 14, GRP_LABEL_H = 28;
+const GRP_COLS = 4, GRP_GAP_X = 236, GRP_GAP_Y = 84, GRP_PAD = 14, GRP_LABEL_H = 28;
 
 // 정렬용: 블록의 실제 렌더 발자국(px). 배치도 캔버스는 줌이 없어 1:1 로 잰다.
 // 선 연결(link) 모드에선 부품이 루트 아래로 따로 뻗으므로 그만큼 더 잡는다.
@@ -3662,6 +3738,8 @@ function switchMode(m) {
     if (m !== 'sim2') s2Leave();
     const ml = document.getElementById('mode-list');
     if (ml) ml.classList.toggle('on', m === 'list');
+    const lb = document.getElementById('list-btn');
+    if (lb) lb.classList.toggle('on', m === 'list');
     document.getElementById('mode-layout').classList.toggle('on', m === 'layout');
     document.getElementById('mode-floor').classList.toggle('on', m === 'floor');
     document.getElementById('mode-3d').classList.toggle('on', m === 'three');
@@ -4272,6 +4350,23 @@ async function refreshFromServer() {
         if (btn) btn.classList.remove('spinning');
     }
 }
+
+// ===== 화면 테마 =====
+function themeChoice() { return state.theme || 'dark'; }
+function applyTheme() {
+    const t = themeChoice();
+    const light = t === 'light' || (t === 'system' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches));
+    const root = document.documentElement;
+    if (root && root.setAttribute) root.setAttribute('data-theme', light ? 'light' : 'dark');
+    document.querySelectorAll('[data-theme-v]').forEach(b => b.classList.toggle('on', b.dataset.themeV === t));
+}
+function setTheme(t) { state.theme = t; saveState(); applyTheme(); }
+function openSettings() { applyTheme(); document.getElementById('settings-modal').classList.add('on'); }
+function closeSettings() { document.getElementById('settings-modal').classList.remove('on'); }
+(function watchSystemTheme() {
+    const m = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+    if (m && m.addEventListener) m.addEventListener('change', applyTheme);
+})();
 
 // ── 로그인 화면 ──
 function openLogin() {
@@ -6250,7 +6345,6 @@ function openPane(p, init) {
     document.querySelectorAll('.pane').forEach(el => el.classList.toggle('on', el.id === 'pane-' + p));
     renderRail();
     if (p === 'sets') renderSets();
-    if (p === 'rig') renderRigPane();
     if (p === 'scenes') renderScenePane();
     saveState();
 }
@@ -6322,59 +6416,6 @@ function removeBg() {
     if (!f.bg || !confirm('배경 도면을 제거할까요?')) return;
     f.bg = null; bgMove = false;
     saveState(); renderFloor(); renderSpacePane();
-}
-
-// ───────── 조립 패널 ─────────
-function renderRigPane() {
-    const box = document.getElementById('rig-body');
-    if (!box) return;
-    const s = currentScene();
-    const roots = rootBlocks(s);
-    let h = `<div class="pane-sec">표시 방식</div>
-      <div class="pane-btns" id="rig-view">
-        <button data-v="nest" class="${rigView === 'nest' ? 'primary' : ''}" onclick="setRigView('nest')">펼침</button>
-        <button data-v="link" class="${rigView === 'link' ? 'primary' : ''}" onclick="setRigView('link')">연결선</button>
-        <button data-v="fold" class="${rigView === 'fold' ? 'primary' : ''}" onclick="setRigView('fold')">접기</button>
-      </div>`;
-    h += `<div class="pane-sec">조립체 (${roots.length})</div>`;
-    if (!roots.length) h += `<div class="pane-sub">배치도에 카메라나 조명을 놓아 조립체를 만드세요.</div>`;
-    roots.forEach(bid => {
-        const eq = eqOfBlock(bid, s);
-        if (!eq) return;
-        const kids = descendantBlocks(bid, s).length;
-        const isRoot = ROOT_CATS.includes(eq.cat);
-        h += `<div class="plist-item ${selectedIds.has(bid) ? 'on' : ''}" onclick="focusBlock('${bid}')">
-                ${iconSvgFor(eq, 'cicon sm')}
-                <div class="pi-tx"><div class="pi-t">${eq.id}</div>
-                  <div class="pi-s">${kids ? '부품 ' + kids + '개' : (isRoot ? '부품 없음' : '단독 배치')}</div></div>
-              </div>`;
-    });
-    h += `<div class="pane-sec">조립이란</div><div class="slot-help">
-      실제로 한 몸으로 움직이는 장비를 하나로 묶는 기능입니다.<br>
-      <b>삼각대 + 카메라 + 렌즈 + 메모리</b>를 묶으면 배치도에서 한 덩어리로 이동하고,
-      평면도·3D에서는 <b>삼각대 발자국(1.0m)과 높이(0.27~1.57m)</b>가 자동 적용됩니다.
-      </div>
-      <div class="pane-sec">사용법</div><div class="slot-help">
-        <div class="sh-row"><span class="sh-k">① 기준</span>카메라 또는 조명을 캔버스에 놓습니다</div>
-        <div class="sh-row"><span class="sh-k">② 결합</span>팔레트나 다른 블록을 그 위로 끌어다 놓습니다</div>
-        <div class="sh-row"><span class="sh-k">③ 확인</span>초록=규격 적합 · 노랑=경고(연결은 됨)</div>
-        <div class="sh-row"><span class="sh-k">④ 분리</span>부품 행의 ×를 누르면 떨어져 나옵니다</div>
-        <div class="sh-row"><span class="sh-k">⑤ 반영</span>평면도·3D에 <b>자동으로</b> 나타납니다 (조립 그대로)</div>
-      </div>
-      <div class="pane-sec">결합 가능한 자리</div><div class="slot-help">
-      <div class="sh-row"><span class="sh-k">카메라</span>렌즈1 · 지지대1 · 메모리2 · 배터리2 · 슈2</div>
-      <div class="sh-row"><span class="sh-k">조명</span>스탠드1 · 모디파이어2 · 전원1</div>
-      <div class="sh-row"><span class="sh-k">렌즈</span>필터1</div>
-      <div class="sh-row"><span class="sh-k">C스탠드</span>그립헤드·암 세트1 · 암에 매달기2 · 웨이트2</div>
-      <div style="margin-top:9px;color:var(--tx-3)">최상위는 카메라·조명만 될 수 있습니다.
-      그 외 장비를 단독으로 놓으면 "단독"으로 표시됩니다.</div>
-      </div>`;
-    box.innerHTML = h;
-}
-function focusBlock(bid) {
-    selectedIds.clear(); selectedIds.add(bid);
-    if (currentScene().mode !== 'layout') switchMode('layout'); else renderCanvas();
-    renderRigPane();
 }
 
 // ───────── 출고 체크 (옛 이름: 차량 적재 체크리스트) ─────────
@@ -10884,10 +10925,8 @@ function syncShell() {
     if (dock && dock.offsetWidth) app.style.setProperty('--dock-w', dock.offsetWidth + 'px');
 }
 function syncRigView() {
-    document.querySelectorAll('#rig-view button').forEach(b => {
-        b.classList.toggle('on', b.dataset.v === rigView);
-        b.classList.toggle('primary', b.dataset.v === rigView);
-    });
+    const sel = document.getElementById('rig-view');
+    if (sel) sel.value = rigView;
 }
 // 왼쪽 탭: 다시 눌러도 접히지 않는다 (접기는 가장자리 손잡이로)
 function sideTab(p) {
@@ -10947,7 +10986,8 @@ function renderKitPanel() {
     const head = `<div class="kp-top"><span>선택한 묶음</span>
         <button class="kp-x" onclick="toggleKitPanel()" title="닫기" aria-label="닫기">×</button></div>`;
     if (!root) {
-        box.innerHTML = head + `<p class="kp-empty">배치도에서 카드를 누르면 들어 있는 장비와 챙김 상태가 여기 나옵니다.</p>`;
+        box.innerHTML = head + `<p class="kp-empty">배치도에서 카드를 누르면 들어 있는 장비와 챙김 상태가 여기 나옵니다.</p>
+        <p class="kp-empty">렌즈·배터리·스탠드는 카메라나 조명 카드 위로 끌어 놓으면 붙고, 부품 줄의 ×를 누르면 떨어집니다.</p>`;
         return;
     }
     const scene = currentScene(), eq = eqOfBlock(root, scene);
@@ -11207,9 +11247,11 @@ railMore = !!state.railMore;
 railCats = state.railCats !== false;
 if (RAIL_MORE.includes(activeCat)) railMore = true;
 renderRail();
+if (state.pane === 'rig') state.pane = 'equip';      // 없앤 '조립' 탭을 보던 기기
 if ((state.pane || 'equip') === 'equip') openCat(activeCat, true);
 else openPane(state.pane, true);
 applyEqEdits();
+applyTheme();
 updateLockUI();                 // 이동 잠금 버튼 라벨 초기화(모바일)
 (async function boot() {
     const sid = new URLSearchParams(location.search).get('s');

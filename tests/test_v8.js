@@ -1,7 +1,7 @@
 const {APP,SUPA}=require('./paths.js');
 const {makeHarness}=require('./harness.js');
 const H=makeHarness(`renderRail,toggleRailCats,toggleRailMore,openCat,openPane,switchMode,
- renderFloor,renderRigPane,renderScenePane,ensureFloor,finishRoom,addFloorItem,addSubject,
+ renderFloor,renderScenePane,ensureFloor,finishRoom,addFloorItem,addSubject,
  startFloorMarquee,doFloorMarquee,endFloorMarquee,deleteFloorMulti,setCeiling,itemSize,
  cur:currentScene,get cats(){return railCats},get more(){return railMore},get cat(){return activeCat},
  get pane(){return activePane},get multi(){return fMulti},st:()=>state`,{runTimers:true});
@@ -26,10 +26,10 @@ r=H.store['rail-cats'].innerHTML;
 t('다시 클릭 → 펼침 + 전체 선택', A.cats===true && r.includes('data-c="CAM"') && A.cat==='ALL');
 t('펼칠 때 패널은 그대로 열림', !H.store['app'].classList.contains('pal-hidden'));
 
-console.log('=== 2. 도구가 위로 · 순서 씬→세트→조립 ===');
+console.log('=== 2. 도구가 위로 · 순서 씬→세트 ===');
 const tools=[...html.matchAll(/rail-btn tool" data-p="(\w+)"/g)].map(m=>m[1]);
-t('도구 3개', tools.length===3, tools.join(','));
-t('순서 = 씬·세트·조립', tools.join(',')==='scenes,sets,rig', tools.join(','));
+t('도구 2개', tools.length===2, tools.join(','));
+t('순서 = 씬·세트', tools.join(',')==='scenes,sets', tools.join(','));
 t('상단 그룹', html.includes('rail-grp top'));
 const body=html.slice(html.indexOf('<body>'));
 t('레일 상단이 카테고리보다 앞', body.indexOf('rail-grp top')<body.indexOf('id="rail-cats"'));
@@ -44,13 +44,9 @@ A.setCeiling(3.2);
 t('천장고 두 입력 동기화', H.store['ceil-in'].value===3.2 && H.store['ceil-in2'].value===3.2,
   `${H.store['ceil-in'].value}/${H.store['ceil-in2'].value}`);
 
-console.log('=== 4. 조립 설명 ===');
-A.openPane('rig');
-const rig=H.store['rig-body'].innerHTML;
-t('조립이란 설명', rig.includes('조립이란')&&rig.includes('한 몸으로 움직이는'));
-t('5단계 사용법', ['① 기준','② 결합','③ 확인','④ 분리','⑤ 반영'].every(k=>rig.includes(k)));
-t('발자국/높이 자동 적용 설명', rig.includes('0.27~1.57m'));
-t('결합 가능 자리표', rig.includes('렌즈1 · 지지대1'));
+console.log('=== 4. 조립 탭 없음 ===');
+t('조립 탭·패널 제거', !html.includes('data-p="rig"') && !html.includes('id="pane-rig"') && !html.includes('renderRigPane'));
+t('부품 붙이는 법은 오른쪽 패널에', html.includes('카드 위로 끌어 놓으면 붙고'));
 
 console.log('=== 5. 씬 칩 ===');
 t('scene-name-tag 제거', !html.includes('scene-name-tag'));

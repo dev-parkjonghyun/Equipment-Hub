@@ -54,7 +54,6 @@ t('액세서리만 받음', JSON.stringify(arm.accept)==='["ACC"]', JSON.stringi
 t('암 세트는 1개', arm.max===1);
 t('매달기 슬롯 분리', !!hg && JSON.stringify(hg.accept)==='["MOD","LIT","MON"]', hg&&JSON.stringify(hg.accept));
 t('A스탠드엔 암 슬롯 없음', !A.slotsFor(A.EQ().find(e=>e.id==='STD-A-001')).some(x=>x.k==='arm'));
-t('도움말도 갱신', html.includes('그립헤드·암 세트1 · 암에 매달기2'));
 // 실제 결합 경로
 A.clearScene(); A.switchMode('layout');
 const lit=add('LIT-005',100,100);

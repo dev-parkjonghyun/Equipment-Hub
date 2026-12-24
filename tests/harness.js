@@ -39,13 +39,12 @@ function makeHarness(expose,opts){
     fetch:async()=>({ok:true,status:200,json:async()=>({}),text:async()=>''}),
     TextEncoder:global.TextEncoder};
   ctx.window=ctx;ctx.self=ctx;ctx.globalThis=ctx;
-  const PANES=['equip','sets','rig','scenes'];
+  const PANES=['equip','sets','scenes'];
   const getEl=id=>store[id]||(store[id]=mkEl(id));
   const REG={
     '.pane':()=>PANES.map(p=>getEl('pane-'+p)),
     '.rail-btn':()=>PANES.map(p=>{const e=getEl('rail-'+p);e.dataset.p=p;return e;}),
-    '#rig-view button':()=>['nest','link','fold'].map(v=>{const e=getEl('rv-'+v);e.dataset.v=v;return e;}),
-    '.rail-btn.tool':()=>['scenes','sets','rig'].map(p=>{const e=getEl('railt-'+p);e.dataset.p=p;return e;}),
+    '.rail-btn.tool':()=>['scenes','sets'].map(p=>{const e=getEl('railt-'+p);e.dataset.p=p;return e;}),
     '.rail-btn.mode':()=>[getEl('mode-list')],
     '.lockbtn':()=>[getEl('lockbtn-floor'),getEl('lockbtn-3d')],
     '.block':()=>[],'.lrow':()=>[],'.eq-card':()=>[]

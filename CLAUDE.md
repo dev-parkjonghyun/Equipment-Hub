@@ -150,11 +150,11 @@ scene = { name, mode, blocks:{}, groups:{}, floor:{ zoom, items:{}, rooms:[], su
 CSS 는 `<style>` 맨 끝, JS 는 `// ===== 초기 렌더` 바로 앞에 덩어리로 붙어 있습니다. 앞쪽 규칙을 덮어쓰는 구조라,
 모양을 고칠 때는 이 덩어리부터 보세요.
 
-- **씬 화면** (어두운 화면): 왼쪽 `#side` 탭(씬 · 장비 추가 · 세트 · 조립), 가운데 배치도, 오른쪽 `#kit-panel`
-  (고른 묶음의 부속). 위쪽 `#scene-btn` 에서 씬을 바꿉니다.
+- **씬 화면** (어두운 화면): 왼쪽 `#side` 탭(씬 · 장비 추가 · 세트), 가운데 배치도, 오른쪽 `#kit-panel`
+  (고른 묶음의 부속). 위쪽 `#scene-btn` 에서 씬을, `#list-btn` 에서 장비 리스트를 엽니다.
 - **출고 체크** 탭: 기존 차량 체크리스트와 같은 데이터(`scene.checked`)를 씁니다. `scene.mode` 가 아니라
   위에 덮는 상태(`isCheckOpen()`)이고, 버튼은 `class="ck-tab"` 입니다 (`md` 가 아님).
-- **장비 리스트** (밝은 화면, `#app[data-mode=list]`): 상세 · 점검표 · 편집표 · 카드 네 가지 보기.
+- **장비 리스트** (`#app[data-mode=list]`): 상세 · 점검표 · 편집표 · 카드 네 가지 보기.
   치수는 3D 가 실제로 쓰는 값(`ownSpec`)이고, 근거는 서버 `gear_specs.rule/basis` 로 나눕니다 (`dbSrcKey`).
   서버 값과 3D 값이 다르면 서버 근거를 붙이지 않고 경고를 보여줍니다 (`eqIssues`).
 

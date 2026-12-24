@@ -43,7 +43,6 @@ A.openCat('BAT');
 t('배터리 선택하면 더보기 자동 펼침', A.more===true && A.cat==='BAT');
 
 console.log('=== 4. 선 연결: 한 줄 세로 나열 ===');
-A.openPane('rig');
 const sc=S(); sc.blocks={};
 const mk=e=>{const id='b'+Math.random().toString(36).slice(2,7);sc.blocks[id]={eqId:e,x:200,y:100};return id;};
 const cam=mk('CAM-001');

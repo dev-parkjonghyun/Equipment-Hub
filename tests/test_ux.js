@@ -41,7 +41,7 @@ t('openCat 함수', html.includes('function openCat'));
 t('팔레트 카테고리 필터', html.includes("if (activeCat !== 'ALL' && eq.cat !== activeCat) continue;"));
 t('단일 카테고리면 헤더 숨김', html.includes("activeCat !== 'ALL' ? 'display:none' : ''"));
 t('패널 제목 갱신', html.includes('equip-title'));
-t('도구 3개 (씬·세트·조립)', (html.match(/rail-btn tool/g)||[]).length===3, (html.match(/rail-btn tool/g)||[]).length);
+t('도구 2개 (씬·세트)', (html.match(/rail-btn tool/g)||[]).length===2, (html.match(/rail-btn tool/g)||[]).length);
 t('레일 스크롤(전체 영역)', /#rail\{[^}]*overflow-y:auto/.test(html));
 
 console.log('\n결과: '+pass+' 통과 / '+fail+' 실패');

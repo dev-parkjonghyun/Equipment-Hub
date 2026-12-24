@@ -1,7 +1,7 @@
 const {APP,SUPA}=require('./paths.js');
 const {makeHarness}=require('./harness.js');
-const H=makeHarness(`openPane,togglePalette,switchMode,switchTab,renderSpacePane,renderRigPane,
- renderScenePane,selectRoom,deleteRoom,removeBg,focusBlock,gotoScene,setRigView,
+const H=makeHarness(`openPane,togglePalette,switchMode,switchTab,renderSpacePane,
+ renderScenePane,selectRoom,deleteRoom,removeBg,gotoScene,setRigView,
  ensureFloor,finishRoom,attachBlock,acceptSlot,renderCanvas,renderFloor,newScene,
  renderSets,saveAsSet,addBlockAt,EQ:()=>EQUIPMENT,
  cur:currentScene,st:()=>state,get pane(){return activePane},get rv(){return rigView},
@@ -13,7 +13,7 @@ const t=(n,c,i)=>{c?(pass++,console.log('  ✅',n)):(fail++,console.log('  ❌',
 const S=()=>A.cur();
 
 console.log('=== 1. 레일 5개 탭 ===');
-['equip','sets','rig','scenes'].forEach(p=>{
+['equip','sets','scenes'].forEach(p=>{
   A.openPane(p);
   t(`${p} 패널 활성`, A.pane===p && H.store['pane-'+p].classList.contains('on'));
 });
@@ -40,28 +40,25 @@ console.log('=== 3. 하단 모드 도크 ===');
 });
 A.switchMode('layout');
 
-console.log('=== 5. 조립 패널 ===');
+console.log('=== 5. 보기 선택 상자 · 장비 리스트 버튼 ===');
 A.switchMode('layout');
+t('보기는 선택 상자, 펼침이 기본', /<select id="rig-view"[\s\S]{0,160}<option value="nest" selected>펼침/.test(html));
+A.setRigView('link');
+t('고른 보기가 상자에 표시', H.store['rig-view'].value==='link');
+A.setRigView('nest');
+t('전장비 글자는 눌리지 않음', /<span id="brand">전장비<\/span>/.test(html));
+A.switchMode('list');
+t('장비 리스트 버튼 켜짐', H.store['list-btn'].classList.contains('on'));
+A.switchMode('layout');
+t('배치도로 가면 꺼짐', !H.store['list-btn'].classList.contains('on'));
+
+console.log('=== 6. 씬 패널 ===');
 const sc=S(); sc.blocks={};
 const mk=e=>{const id='b'+Math.random().toString(36).slice(2,7);sc.blocks[id]={eqId:e,x:50,y:50};return id;};
 const cam=mk('CAM-001');
 const trp=mk('TRP-001'); A.attachBlock(trp,cam,A.acceptSlot(cam,'TRP'));
 const len=mk('LEN-001'); A.attachBlock(len,cam,A.acceptSlot(cam,'LEN'));
-const loose=mk('STD-A-001');
-A.openPane('rig');
-h=H.store['rig-body'].innerHTML;
-t('조립체 목록 표시', h.includes('CAM-001'));
-t('부품 개수 표시', h.includes('부품 2개'), h.match(/부품 \d+개/)||'');
-t('단독 배치 구분', h.includes('단독 배치'));
-t('결합 규칙 안내', h.includes('그립헤드·암 세트'));
-A.setRigView('link');
-A.renderRigPane();
-t('표시방식 버튼 활성', H.store['rig-body'].innerHTML.includes('data-v="link" class="primary"'));
-A.setRigView('nest');
-A.focusBlock(cam);
-t('클릭 시 블록 선택', A.sel.has(cam));
-
-console.log('=== 6. 씬 패널 ===');
+mk('STD-A-001');
 A.openPane('scenes');
 h=H.store['scene-body'].innerHTML;
 t('현재 씬 표시', h.includes('plist-item on'));
