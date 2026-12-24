@@ -46,7 +46,7 @@ t('천장고 두 입력 동기화', H.store['ceil-in'].value===3.2 && H.store['c
 
 console.log('=== 4. 조립 탭 없음 ===');
 t('조립 탭·패널 제거', !html.includes('data-p="rig"') && !html.includes('id="pane-rig"') && !html.includes('renderRigPane'));
-t('부품 붙이는 법은 오른쪽 패널에', html.includes('카드 위로 끌어 놓으면 붙고'));
+t('부품 붙이는 법은 장비 추가 탭에', html.includes('카드 위로 끌어 놓으면 붙습니다'));
 
 console.log('=== 5. 씬 칩 ===');
 t('scene-name-tag 제거', !html.includes('scene-name-tag'));

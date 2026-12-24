@@ -2,7 +2,7 @@
 const {APP}=require('./paths.js');
 const {makeHarness}=require('./harness.js');
 const H=makeHarness(`switchMode,openChecklist,closeChecklist,isCheckOpen,toggleCheck,checkAllItems,setCheckGroup,
- checklistKits,checklistProgress,kitProgress,kitTag,renderCanvas,pickKit,renderKitPanel,toggleKitPanel,saveKitAsSet,
+ checklistKits,checklistProgress,kitProgress,kitTag,renderCanvas,pickKit,renderKitPanel,closeKitPanel,saveKitAsSet,
  sceneDate,sceneListHTML,setQ:v=>{sceneQ=v},gotoScene,deleteScene,sideTab,togglePalCat,renderPalette,setSaveState,saveState,
  kidRows,addBlockAt,attachBlock,acceptSlot,clearScene,openInList,openKeys,
  cur:currentScene,st:()=>state,ls:()=>listState,EQ:()=>EQUIPMENT,sel:()=>selectedIds,get pane(){return activePane}`,{runTimers:true});
@@ -59,8 +59,8 @@ H.ctx.prompt=()=>'카메라 묶음';
 A.saveKitAsSet(cam);
 const made=Object.values(A.st().sets).find(s=>s.name==='카메라 묶음');
 t('부품까지 세트로 저장', made && made.eqIds.join()==='CAM-003,LEN-002,STO-001', made&&made.eqIds.join());
-A.toggleKitPanel(); t('닫기', el('app').dataset.kit==='closed');
-A.toggleKitPanel();
+t('고르면 패널이 열림', el('app').dataset.kit==='on');
+A.closeKitPanel(); t('× 누르면 선택이 풀리고 패널이 사라짐', el('app').dataset.kit==='empty' && el('kit-panel').innerHTML==='');
 A.openInList('LIT-001');
 t('장비 상세 열기 → 장비 리스트', A.cur().mode==='list');
 A.ls().q='';

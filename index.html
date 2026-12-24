@@ -1154,13 +1154,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 /* ── 오른쪽: 묶음 상세 ── */
 #kit-panel{grid-column:3;grid-row:2;display:none;width:300px;background:var(--bg-1);border-left:1px solid var(--line);
   padding:16px 18px 20px;overflow-y:auto;flex-direction:column;gap:10px;min-height:0;position:relative}
-#app[data-mode=layout] #kit-panel,#app[data-check="1"] #kit-panel{display:flex}
-#app[data-kit=closed] #kit-panel{width:22px;padding:0;border:none;background:var(--bg-0)}
-.kp-open{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;height:54px;padding:0;
-  border-radius:8px 0 0 8px;border-right:none;color:var(--tx-2);background:var(--bg-1)}
+#app[data-mode=layout][data-kit=on] #kit-panel,#app[data-check="1"][data-kit=on] #kit-panel{display:flex}   /* 묶음을 골랐을 때만 */
 .kp-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--tx-2)}
 .kp-x{border:none;background:transparent;font-size:18px;line-height:1;padding:2px 8px;color:var(--tx-2);margin-right:-8px}
-.kp-empty{font-size:13px;line-height:1.65;color:var(--tx-2)}
 .kp-name{font-size:20px;font-weight:700;line-height:1.3;color:var(--tx-0)}
 .kp-id{font-size:12px;color:var(--tx-2);margin-top:-8px}
 .kp-sum{font-size:13px;color:var(--tx-1);line-height:1.5}
@@ -1218,8 +1214,6 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 @media (max-width:1240px){
   #save-state{display:none}
   #kit-panel{position:absolute;right:0;top:0;bottom:0;z-index:80;box-shadow:-8px 0 24px rgba(0,0,0,.35);grid-column:2 / -1;justify-self:end;height:100%}
-  #app[data-kit=empty] #kit-panel{display:none}
-  #app[data-kit=closed] #kit-panel{box-shadow:none;background:transparent}
 }
 @media (max-width:1040px){
   #topbar{grid-template-columns:minmax(0,1fr) auto;padding-bottom:54px}
@@ -1257,7 +1251,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
   #app #mode-dock .md.on,#app #mode-dock .ck-tab.on{background:var(--acc-soft);color:var(--acc)}
   #app[data-check="1"] #mode-dock .md.on{background:transparent;color:var(--tx-1)}
   #app.view-only #mode-dock{left:0;bottom:0;height:calc(var(--dock-h) + env(safe-area-inset-bottom))}
-  #kit-panel,#app[data-mode=layout] #kit-panel,#app[data-check="1"] #kit-panel{display:none}
+  #kit-panel,#app[data-mode=layout][data-kit=on] #kit-panel,#app[data-check="1"][data-kit=on] #kit-panel{display:none}
   #toolbar{padding:7px 10px}
   #cl-bar{margin:10px 10px 2px;padding:12px 14px}
   #cl-actions{width:100%}
@@ -1526,7 +1520,8 @@ i.src-est{background:#D9822B}i.src-tmp{background:#A3A39C}i.src-none{background:
     <aside id="panel">
       <div id="pane-equip" class="pane on">
         <div class="pane-head"><h1 id="equip-title">전체 장비</h1>
-          <input id="search" placeholder="자산번호 · 이름 · 별칭 검색"></div>
+          <input id="search" placeholder="자산번호 · 이름 · 별칭 검색">
+          <p class="pane-sub" style="margin-top:8px">렌즈·배터리·스탠드는 카메라나 조명 카드 위로 끌어 놓으면 붙습니다.</p></div>
         <div id="palette-list"></div>
       </div>
       <div id="pane-sets" class="pane">
@@ -13619,7 +13614,6 @@ function openKeys() {
 function closeKeys() { document.getElementById('keys-modal').classList.remove('on'); }
 
 // ───────── 고른 묶음 상세 (오른쪽) ─────────
-let kitHidden = false;                 // 사용자가 닫아 둔 상태 (이 화면에서만)
 function selectedKit() {
     const scene = currentScene();
     for (const bid of selectedIds) if (scene.blocks && scene.blocks[bid]) return rootOf(bid, scene);
@@ -13627,27 +13621,23 @@ function selectedKit() {
 }
 function pickKit(root) {
     selectedIds.clear(); selectedIds.add(root);
-    kitHidden = false;
     if (isCheckOpen()) { renderChecklist(); renderKitPanel(); updateStatus(); } else renderCanvas();
 }
-function toggleKitPanel() { kitHidden = !kitHidden; renderKitPanel(); }
+// × = 선택 해제. 고른 묶음이 없으면 패널 자체가 사라진다.
+function closeKitPanel() {
+    selectedIds.clear();
+    if (isCheckOpen()) { renderChecklist(); renderKitPanel(); updateStatus(); } else renderCanvas();
+}
 function renderKitPanel() {
     const box = document.getElementById('kit-panel');
     if (!box) return;
     const app = document.getElementById('app');
     const root = selectedKit();
-    app.dataset.kit = kitHidden ? 'closed' : root ? 'on' : 'empty';
-    if (kitHidden) {
-        box.innerHTML = `<button class="kp-open" onclick="toggleKitPanel()" title="묶음 상세 열기">‹</button>`;
-        return;
-    }
+    const wasOpen = app.dataset.kit === 'on';
+    app.dataset.kit = root ? 'on' : 'empty';
+    if (!root) { box.innerHTML = ''; return; }
     const head = `<div class="kp-top"><span>선택한 묶음</span>
-        <button class="kp-x" onclick="toggleKitPanel()" title="닫기" aria-label="닫기">×</button></div>`;
-    if (!root) {
-        box.innerHTML = head + `<p class="kp-empty">배치도에서 카드를 누르면 들어 있는 장비와 챙김 상태가 여기 나옵니다.</p>
-        <p class="kp-empty">렌즈·배터리·스탠드는 카메라나 조명 카드 위로 끌어 놓으면 붙고, 부품 줄의 ×를 누르면 떨어집니다.</p>`;
-        return;
-    }
+        <button class="kp-x" onclick="closeKitPanel()" title="닫기" aria-label="닫기">×</button></div>`;
     const scene = currentScene(), eq = eqOfBlock(root, scene);
     const p = kitProgress(root, scene), checked = scene.checked || {};
     const parts = p.ids.slice(1).map(bid => ({ bid, eq: eqOfBlock(bid, scene), id: scene.blocks[bid].eqId }));
@@ -13667,6 +13657,14 @@ function renderKitPanel() {
         <div class="kp-check"><span class="kp-k">출고 체크</span>
           <span>${left ? `이 묶음 ${p.done}/${p.total} 챙김` : '이 묶음은 다 챙겼어요'}</span>
           ${isCheckOpen() ? '' : `<button onclick="openChecklist()">출고 체크 열기</button>`}</div>`;
+    if (!wasOpen && !isCheckOpen()) keepBlockVisible(root, box);
+}
+// 패널이 열리면서 고른 카드를 가리면 그만큼만 옆으로 민다
+function keepBlockVisible(bid, panel) {
+    const el = canvas.querySelector && canvas.querySelector(`[data-bid="${bid}"]`);
+    if (!el || !el.getBoundingClientRect || !panel.offsetWidth) return;
+    const over = el.getBoundingClientRect().right + 16 - panel.getBoundingClientRect().left;
+    if (over > 0) canvasWrap.scrollLeft += over;
 }
 // 묶음 전체(루트 + 부품)를 세트로. 세트 저장 형식은 기존과 같다.
 function saveKitAsSet(root) {
